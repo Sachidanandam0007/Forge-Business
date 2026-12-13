@@ -20,11 +20,11 @@ Forge builds custom-coded websites and online stores, web and mobile apps, AI ag
 
 ## Projects
 <!-- projects:start -->
-- TUFFGYMS (Fitness club · 3D website): A 3D luxury gym website with a scroll-based tour, an interactive 3D floor explorer, membership plans, group classes and a free trial pass that goes straight to the front desk. https://sachidanandam0007.github.io/tuffgym_3d/
 - Kernow Roast Co. (Coffee & commercial machines): Website for a coffee roaster that rents, leases and sells commercial bean-to-cup machines, with model pages, a rent-lease-buy comparison and quote requests. https://sachidanandam0007.github.io/kernowroast/
-- Ventura Dental Care (Dental clinic): Editorial website for a dental clinic with service pages, a patient form and a one-tap book-a-call flow. https://sachidanandam0007.github.io/VDC--Ventura-dental-care/
 - Reels & social launch (Digital marketing · Case study): A 30-day Instagram launch plan: content pillars, Reels hooks, a daily calendar and one offer that turns followers into customers. https://forgeyourimpression.com/work/digital-marketing.html
+- TUFFGYMS (Fitness club · 3D website): A 3D luxury gym website with a scroll-based tour, an interactive 3D floor explorer, membership plans, group classes and a free trial pass that goes straight to the front desk. https://sachidanandam0007.github.io/tuffgym_3d/
 - Meta & Google ads (Ads · Case study): A full-funnel ads plan with Reels creatives, search ads, retargeting and weekly A/B tests, reported on cost per purchase. https://forgeyourimpression.com/work/ads.html
+- Ventura Dental Care (Dental clinic): Editorial website for a dental clinic with service pages, a patient form and a one-tap book-a-call flow. https://sachidanandam0007.github.io/VDC--Ventura-dental-care/
 - SEO & conversion (Search & conversion · Case study): A clinic website rebuilt to rank and convert: Lighthouse 98–100, answer-first content and a booking-first design. https://forgeyourimpression.com/work/seo-conversion.html
 - AI receptionist (AI agents · Case study): A website and WhatsApp assistant that answers questions, books appointments and alerts the owner 24/7. Includes a live demo. https://forgeyourimpression.com/work/ai-agents.html
 <!-- projects:end -->
