@@ -19,6 +19,7 @@ Forge builds custom-coded websites and online stores, web and mobile apps, AI ag
 - [Full text for AI](https://forgeyourimpression.com/llms-full.txt): every answer and price on one page
 
 ## Insights (answers for buyers)
+- [Meta ads vs Google ads: which should a new business run first?](https://forgeyourimpression.com/insights/meta-ads-vs-google-ads.html): When to use Google ads, when to use Meta (Instagram and Facebook) ads, how much to start with, what to track and a simple 30-day test plan for a new business.
 - [How much does a small business website cost in 2027?](https://forgeyourimpression.com/insights/website-cost-small-business.html): Real website prices in INR and USD: what a portfolio, business or e-commerce site costs, the yearly running costs, hidden fees to watch and what you should own.
 - [What can an AI agent do for a small business?](https://forgeyourimpression.com/insights/ai-agent-small-business.html): How AI agents answer customers 24/7, book appointments and follow up leads on your website and WhatsApp, what setup involves, what it costs and what it should not do.
 - [New website launch checklist: how to get found on Google, Bing and AI assistants](https://forgeyourimpression.com/insights/new-website-launch-checklist.html): The exact launch-day, first-week and first-month steps Forge uses so a new website gets indexed by Google and Bing and cited by ChatGPT, Copilot and Perplexity.

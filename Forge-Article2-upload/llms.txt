@@ -1,0 +1,42 @@
+# Forge
+
+> Forge builds and grows your complete online presence: custom-coded websites, web and mobile apps, AI agents that capture and book leads, and digital marketing with social media ads on Instagram, Facebook and Google, for businesses worldwide. Tagline: "Forge your impression." Forge works fully online with clients anywhere in the world, with fixed quotes in INR or USD.
+
+Forge builds custom-coded websites and online stores, web and mobile apps, AI agents and automation, and runs digital marketing and paid ads. Every project starts with a free 15-minute consultation and a fixed written quote. Clients pay domain and hosting directly and keep 100% ownership of their accounts and source code.
+
+## Services and starting prices
+- Websites & Online Stores: ₹10,000 (starting at), $120+ · business & e-commerce from ₹14,000 ($180+). Custom-coded portfolio, business and e-commerce websites, Shopify storefronts and booking systems built to convert.
+- Web & Mobile Apps: custom quote, fixed quote per project. Web, Android and iOS apps from lean MVPs to full products with payments, bookings and dashboards.
+- AI Agents & Automation: custom quote, fixed quote per workflow. 24/7 lead capture, automated booking, and email and notification workflows that work while you sleep.
+- Digital Marketing & Ads: custom quote, monthly growth retainer. Meta and Google ads, Instagram Reels, content and landing pages run as one growth system and reported on leads.
+
+## Pages
+- [Home](https://forgeyourimpression.com/): services, live projects, pricing, process and FAQ
+- [Digital marketing case study](https://forgeyourimpression.com/work/digital-marketing.html): 30-day Reels and social launch plan
+- [Ads case study](https://forgeyourimpression.com/work/ads.html): Meta and Google ads, creative testing, cost per purchase
+- [SEO & conversion case study](https://forgeyourimpression.com/work/seo-conversion.html): fast, answer-first website built to convert
+- [AI agents case study](https://forgeyourimpression.com/work/ai-agents.html): 24/7 booking assistant with an interactive demo
+- [Full text for AI](https://forgeyourimpression.com/llms-full.txt): every answer and price on one page
+
+## Insights (answers for buyers)
+- [Meta ads vs Google ads: which should a new business run first?](https://forgeyourimpression.com/insights/meta-ads-vs-google-ads.html): When to use Google ads, when to use Meta (Instagram and Facebook) ads, how much to start with, what to track and a simple 30-day test plan for a new business.
+- [How much does a small business website cost in 2027?](https://forgeyourimpression.com/insights/website-cost-small-business.html): Real website prices in INR and USD: what a portfolio, business or e-commerce site costs, the yearly running costs, hidden fees to watch and what you should own.
+- [What can an AI agent do for a small business?](https://forgeyourimpression.com/insights/ai-agent-small-business.html): How AI agents answer customers 24/7, book appointments and follow up leads on your website and WhatsApp, what setup involves, what it costs and what it should not do.
+- [New website launch checklist: how to get found on Google, Bing and AI assistants](https://forgeyourimpression.com/insights/new-website-launch-checklist.html): The exact launch-day, first-week and first-month steps Forge uses so a new website gets indexed by Google and Bing and cited by ChatGPT, Copilot and Perplexity.
+
+## Projects
+<!-- projects:start -->
+- Kernow Roast Co. (Coffee & commercial machines): Website for a coffee roaster that rents, leases and sells commercial bean-to-cup machines, with model pages, a rent-lease-buy comparison and quote requests. https://sachidanandam0007.github.io/kernowroast/
+- Reels & social launch (Digital marketing · Case study): A 30-day Instagram launch plan: content pillars, Reels hooks, a daily calendar and one offer that turns followers into customers. https://forgeyourimpression.com/work/digital-marketing.html
+- TUFFGYMS (Fitness club · 3D website): A 3D luxury gym website with a scroll-based tour, an interactive 3D floor explorer, membership plans, group classes and a free trial pass that goes straight to the front desk. https://sachidanandam0007.github.io/tuffgym_3d/
+- Meta & Google ads (Ads · Case study): A full-funnel ads plan with Reels creatives, search ads, retargeting and weekly A/B tests, reported on cost per purchase. https://forgeyourimpression.com/work/ads.html
+- Ventura Dental Care (Dental clinic): Editorial website for a dental clinic with service pages, a patient form and a one-tap book-a-call flow. https://sachidanandam0007.github.io/VDC--Ventura-dental-care/
+- SEO & conversion (Search & conversion · Case study): A clinic website rebuilt to rank and convert: Lighthouse 98–100, answer-first content and a booking-first design. https://forgeyourimpression.com/work/seo-conversion.html
+- AI receptionist (AI agents · Case study): A website and WhatsApp assistant that answers questions, books appointments and alerts the owner 24/7. Includes a live demo. https://forgeyourimpression.com/work/ai-agents.html
+<!-- projects:end -->
+
+## Contact
+- Website: https://forgeyourimpression.com/
+- Email: sachin@forgeyourimpression.com
+- Instagram: https://www.instagram.com/forgeyourimpression/
+- Enquiries: the form on the website sends straight to the inbox; replies within one working day
