@@ -1,0 +1,235 @@
+{
+  "updated": "2026-12-13",
+  "projects": [
+    {
+      "id": "tuffgym",
+      "title": "TUFFGYMS",
+      "client": "Fitness club · 3D website",
+      "category": "websites",
+      "summary": "A 3D luxury gym website with a scroll-based tour, an interactive 3D floor explorer, membership plans, group classes and a free trial pass that goes straight to the front desk.",
+      "tags": [
+        "3D experience",
+        "Memberships",
+        "Trial pass flow"
+      ],
+      "url": "https://sachidanandam0007.github.io/tuffgym_3d/",
+      "linkLabel": "View live",
+      "metric": {
+        "value": "3D",
+        "label": "floor explorer"
+      },
+      "cover": "assets/projects/tuffgym-mobile.webp",
+      "coverType": "image",
+      "accent": "#d7262f",
+      "featured": true,
+      "visible": true
+    },
+    {
+      "id": "kernow-roast",
+      "title": "Kernow Roast Co.",
+      "client": "Coffee & commercial machines",
+      "category": "websites",
+      "summary": "Website for a coffee roaster that rents, leases and sells commercial bean-to-cup machines, with model pages, a rent-lease-buy comparison and quote requests.",
+      "tags": [
+        "B2B catalogue",
+        "Quote flow",
+        "International client"
+      ],
+      "url": "https://sachidanandam0007.github.io/kernowroast/",
+      "linkLabel": "View live",
+      "metric": {
+        "value": "3 ways",
+        "label": "rent, lease or buy"
+      },
+      "cover": "assets/projects/kernow-mobile.webp",
+      "coverType": "image",
+      "accent": "#c8834a",
+      "featured": true,
+      "visible": true
+    },
+    {
+      "id": "ventura-dental",
+      "title": "Ventura Dental Care",
+      "client": "Dental clinic",
+      "category": "websites",
+      "summary": "Editorial website for a dental clinic with service pages, a patient form and a one-tap book-a-call flow.",
+      "tags": [
+        "Healthcare",
+        "International client",
+        "Booking"
+      ],
+      "url": "https://sachidanandam0007.github.io/VDC--Ventura-dental-care/",
+      "linkLabel": "View live",
+      "metric": {
+        "value": "Clinic",
+        "label": "booking-led website"
+      },
+      "cover": "assets/projects/ventura-mobile.webp",
+      "coverType": "image",
+      "accent": "#3f8f86",
+      "featured": true,
+      "visible": true
+    },
+    {
+      "id": "case-digital-marketing",
+      "title": "Reels & social launch",
+      "client": "Digital marketing · Case study",
+      "category": "marketing",
+      "summary": "A 30-day Instagram launch plan: content pillars, Reels hooks, a daily calendar and one offer that turns followers into customers.",
+      "tags": [
+        "Reels",
+        "Content calendar",
+        "Concept showcase"
+      ],
+      "url": "work/digital-marketing.html",
+      "linkLabel": "Open case study",
+      "metric": {
+        "value": "30-day",
+        "label": "Reels launch plan"
+      },
+      "cover": "assets/projects/case-digital-marketing.webp",
+      "coverType": "image",
+      "accent": "#1238ff",
+      "featured": false,
+      "visible": true
+    },
+    {
+      "id": "case-ads",
+      "title": "Meta & Google ads",
+      "client": "Ads · Case study",
+      "category": "marketing",
+      "summary": "A full-funnel ads plan with Reels creatives, search ads, retargeting and weekly A/B tests, reported on cost per purchase.",
+      "tags": [
+        "Meta ads",
+        "Google ads",
+        "Concept showcase"
+      ],
+      "url": "work/ads.html",
+      "linkLabel": "Open case study",
+      "metric": {
+        "value": "A/B",
+        "label": "weekly creative tests"
+      },
+      "cover": "assets/projects/case-ads.webp",
+      "coverType": "image",
+      "accent": "#1238ff",
+      "featured": false,
+      "visible": true
+    },
+    {
+      "id": "case-seo-conversion",
+      "title": "SEO & conversion",
+      "client": "Search & conversion · Case study",
+      "category": "marketing",
+      "summary": "A clinic website rebuilt to rank and convert: Lighthouse 98–100, answer-first content and a booking-first design.",
+      "tags": [
+        "Technical SEO",
+        "Conversion",
+        "Concept showcase"
+      ],
+      "url": "work/seo-conversion.html",
+      "linkLabel": "Open case study",
+      "metric": {
+        "value": "98+",
+        "label": "Lighthouse target"
+      },
+      "cover": "assets/projects/case-seo-conversion.webp",
+      "coverType": "image",
+      "accent": "#1238ff",
+      "featured": false,
+      "visible": true
+    },
+    {
+      "id": "case-ai-agents",
+      "title": "AI receptionist",
+      "client": "AI agents · Case study",
+      "category": "ai",
+      "summary": "A website and WhatsApp assistant that answers questions, books appointments and alerts the owner 24/7. Includes a live demo.",
+      "tags": [
+        "AI agent",
+        "Booking",
+        "Live demo"
+      ],
+      "url": "work/ai-agents.html",
+      "linkLabel": "Open case study",
+      "metric": {
+        "value": "24/7",
+        "label": "booking assistant"
+      },
+      "cover": "assets/projects/case-ai-agents.webp",
+      "coverType": "image",
+      "accent": "#1238ff",
+      "featured": false,
+      "visible": true
+    },
+    {
+      "id": "nexa-travel",
+      "title": "Nexa Travel",
+      "client": "Travel agency",
+      "category": "websites",
+      "summary": "Travel agency website presenting tour packages and destinations with an enquiry flow that sends trip requests straight to WhatsApp.",
+      "tags": [
+        "Travel",
+        "Packages",
+        "Enquiry flow"
+      ],
+      "url": "",
+      "linkLabel": "View project",
+      "metric": {
+        "value": "Tours",
+        "label": "package showcase"
+      },
+      "cover": "",
+      "coverType": "image",
+      "accent": "#3d7bff",
+      "featured": false,
+      "visible": false
+    },
+    {
+      "id": "andlee",
+      "title": "Andlee Black Belt Academy",
+      "client": "Martial arts academy",
+      "category": "websites",
+      "summary": "Academy website with training reels up front, a photo gallery and an owner-login CMS so the academy can update its own media.",
+      "tags": [
+        "Reels",
+        "Gallery",
+        "Owner CMS"
+      ],
+      "url": "",
+      "linkLabel": "View project",
+      "metric": {
+        "value": "CMS",
+        "label": "owner-managed media"
+      },
+      "cover": "",
+      "coverType": "image",
+      "accent": "#ef4444",
+      "featured": false,
+      "visible": false
+    },
+    {
+      "id": "dropflow-ai",
+      "title": "DropFlow AI",
+      "client": "SaaS product",
+      "category": "ai",
+      "summary": "AI automation product with a launch website and workflow that captures leads, answers questions and hands qualified enquiries to a human.",
+      "tags": [
+        "AI agent",
+        "Automation",
+        "Lead capture"
+      ],
+      "url": "",
+      "linkLabel": "View project",
+      "metric": {
+        "value": "24/7",
+        "label": "automated lead capture"
+      },
+      "cover": "",
+      "coverType": "image",
+      "accent": "#a8ff32",
+      "featured": false,
+      "visible": false
+    }
+  ]
+}
