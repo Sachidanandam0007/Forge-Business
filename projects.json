@@ -2,29 +2,6 @@
   "updated": "2026-12-13",
   "projects": [
     {
-      "id": "tuffgym",
-      "title": "TUFFGYMS",
-      "client": "Fitness club · 3D website",
-      "category": "websites",
-      "summary": "A 3D luxury gym website with a scroll-based tour, an interactive 3D floor explorer, membership plans, group classes and a free trial pass that goes straight to the front desk.",
-      "tags": [
-        "3D experience",
-        "Memberships",
-        "Trial pass flow"
-      ],
-      "url": "https://sachidanandam0007.github.io/tuffgym_3d/",
-      "linkLabel": "View live",
-      "metric": {
-        "value": "3D",
-        "label": "floor explorer"
-      },
-      "cover": "assets/projects/tuffgym-mobile.webp",
-      "coverType": "image",
-      "accent": "#d7262f",
-      "featured": true,
-      "visible": true
-    },
-    {
       "id": "kernow-roast",
       "title": "Kernow Roast Co.",
       "client": "Coffee & commercial machines",
@@ -44,29 +21,6 @@
       "cover": "assets/projects/kernow-mobile.webp",
       "coverType": "image",
       "accent": "#c8834a",
-      "featured": true,
-      "visible": true
-    },
-    {
-      "id": "ventura-dental",
-      "title": "Ventura Dental Care",
-      "client": "Dental clinic",
-      "category": "websites",
-      "summary": "Editorial website for a dental clinic with service pages, a patient form and a one-tap book-a-call flow.",
-      "tags": [
-        "Healthcare",
-        "International client",
-        "Booking"
-      ],
-      "url": "https://sachidanandam0007.github.io/VDC--Ventura-dental-care/",
-      "linkLabel": "View live",
-      "metric": {
-        "value": "Clinic",
-        "label": "booking-led website"
-      },
-      "cover": "assets/projects/ventura-mobile.webp",
-      "coverType": "image",
-      "accent": "#3f8f86",
       "featured": true,
       "visible": true
     },
@@ -94,6 +48,29 @@
       "visible": true
     },
     {
+      "id": "tuffgym",
+      "title": "TUFFGYMS",
+      "client": "Fitness club · 3D website",
+      "category": "websites",
+      "summary": "A 3D luxury gym website with a scroll-based tour, an interactive 3D floor explorer, membership plans, group classes and a free trial pass that goes straight to the front desk.",
+      "tags": [
+        "3D experience",
+        "Memberships",
+        "Trial pass flow"
+      ],
+      "url": "https://sachidanandam0007.github.io/tuffgym_3d/",
+      "linkLabel": "View live",
+      "metric": {
+        "value": "3D",
+        "label": "floor explorer"
+      },
+      "cover": "assets/projects/tuffgym-mobile.webp",
+      "coverType": "image",
+      "accent": "#d7262f",
+      "featured": true,
+      "visible": true
+    },
+    {
       "id": "case-ads",
       "title": "Meta & Google ads",
       "client": "Ads · Case study",
@@ -114,6 +91,29 @@
       "coverType": "image",
       "accent": "#1238ff",
       "featured": false,
+      "visible": true
+    },
+    {
+      "id": "ventura-dental",
+      "title": "Ventura Dental Care",
+      "client": "Dental clinic",
+      "category": "websites",
+      "summary": "Editorial website for a dental clinic with service pages, a patient form and a one-tap book-a-call flow.",
+      "tags": [
+        "Healthcare",
+        "International client",
+        "Booking"
+      ],
+      "url": "https://sachidanandam0007.github.io/VDC--Ventura-dental-care/",
+      "linkLabel": "View live",
+      "metric": {
+        "value": "Clinic",
+        "label": "booking-led website"
+      },
+      "cover": "assets/projects/ventura-mobile.webp",
+      "coverType": "image",
+      "accent": "#3f8f86",
+      "featured": true,
       "visible": true
     },
     {
