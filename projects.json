@@ -35,7 +35,7 @@
         "Content calendar",
         "Concept showcase"
       ],
-      "url": "work/digital-marketing.html",
+      "url": "work/digital-marketing",
       "linkLabel": "Open case study",
       "metric": {
         "value": "30-day",
@@ -81,7 +81,7 @@
         "Google ads",
         "Concept showcase"
       ],
-      "url": "work/ads.html",
+      "url": "work/ads",
       "linkLabel": "Open case study",
       "metric": {
         "value": "A/B",
@@ -127,7 +127,7 @@
         "Conversion",
         "Concept showcase"
       ],
-      "url": "work/seo-conversion.html",
+      "url": "work/seo-conversion",
       "linkLabel": "Open case study",
       "metric": {
         "value": "98+",
@@ -150,7 +150,7 @@
         "Booking",
         "Live demo"
       ],
-      "url": "work/ai-agents.html",
+      "url": "work/ai-agents",
       "linkLabel": "Open case study",
       "metric": {
         "value": "24/7",
