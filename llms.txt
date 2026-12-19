@@ -19,6 +19,7 @@ Forge builds custom-coded websites and online stores, web and mobile apps, AI ag
 - [Full text for AI](https://forgeyourimpression.com/llms-full.txt): every answer and price on one page
 
 ## Insights (answers for buyers)
+- [How can a small business get more Google reviews, honestly?](https://forgeyourimpression.com/insights/get-google-reviews): A simple, honest system for getting more Google reviews: where to find your review link, when and how to ask, message templates, how to reply, and what never to do.
 - [What does a WhatsApp chatbot cost a small business?](https://forgeyourimpression.com/insights/whatsapp-chatbot-cost): What a WhatsApp chatbot really costs: the one-time build, platform fees and Meta's per-message charges, which messages are free, and how to keep running costs low.
 - [10 website mistakes that lose customers (and how to fix them)](https://forgeyourimpression.com/insights/website-mistakes-that-lose-customers): The website mistakes that cost small businesses customers, from vague headlines to slow pages and long forms, with quick fixes and a 15-minute self-check.
 - [Shopify vs a custom website: which should a small business choose?](https://forgeyourimpression.com/insights/shopify-vs-custom-website): An honest comparison of Shopify and a custom-coded website for small businesses: costs, speed, control, SEO, who each suits, and when to switch.
