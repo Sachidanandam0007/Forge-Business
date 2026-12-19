@@ -12,7 +12,7 @@ import {
   DirectionalLight, DoubleSide, ExtrudeGeometry, FogExp2, Group, HemisphereLight, IcosahedronGeometry,
   InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PCFSoftShadowMap,
   PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, Scene, ShaderMaterial, Shape,
-  SphereGeometry, SpotLight, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
+  SphereGeometry, SpotLight, SRGBColorSpace, WebGLRenderTarget, HalfFloatType, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { PMREMGenerator, LatheGeometry } from 'three';
@@ -39,7 +39,8 @@ function start(section) {
   const cores = navigator.hardwareConcurrency || 4;
   const mem = navigator.deviceMemory || 4;
   const touch = matchMedia('(pointer: coarse)').matches;
-  const tier = small || touch || cores <= 4 || mem <= 4 ? 0 : cores >= 8 && mem >= 8 ? 2 : 1;
+  const forced = /[?&]storytier=(\d)/.exec(location.search);
+  const tier = forced ? +forced[1] : small || touch || cores <= 4 || mem <= 4 ? 0 : cores >= 8 && mem >= 8 ? 2 : 1;
 
 
   /* ---------- scroll → chapter, text, rail, minimap (works even without WebGL) ---------- */
@@ -84,7 +85,7 @@ function start(section) {
   /* ---------- WebGL ---------- */
   let renderer;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: tier > 0, powerPreference: 'high-performance', alpha: false });
+    renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
   } catch (e) { renderer = null; }
   if (!renderer || !renderer.getContext()) {
     section.classList.add('st-nogl');
@@ -93,7 +94,7 @@ function start(section) {
     loop();
     return;
   }
-  const maxDpr = tier === 2 ? 1.75 : tier === 1 ? 1.5 : 1.35;
+  const maxDpr = 2;
   let dpr = Math.min(devicePixelRatio || 1, maxDpr);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = SRGBColorSpace;
@@ -189,7 +190,7 @@ function start(section) {
   /* hero stop points sit on the curve at these parameters */
   const STOP = [0, 1, 2, 3, 4, 5, 7].map((i) => i / 7);
   const trailGeo = new TubeGeometry(trail, 400, 0.16, 8, false);
-  const trailMat = new MeshBasicMaterial({ color: C.lime, transparent: true, opacity: 0.95, toneMapped: false });
+  const trailMat = new MeshBasicMaterial({ color: new Color(C.lime).multiplyScalar(1.5), transparent: true, opacity: 0.95, toneMapped: false });
   const trailMesh = new Mesh(trailGeo, trailMat); trailMesh.position.y = 0.12; scene.add(trailMesh);
   const trailIdx = trailGeo.index.count;
   const ghost = new Mesh(trailGeo.clone(), new MeshBasicMaterial({ color: C.blue, transparent: true, opacity: 0.22, toneMapped: false }));
@@ -200,17 +201,24 @@ function start(section) {
   const glow = (color, intensity = 2) => new MeshStandardMaterial({ color: 0x000000, emissive: color, emissiveIntensity: intensity, roughness: 1 });
   const shadow = (m) => { m.traverse((o) => { if (o.isMesh) { o.castShadow = tier > 0; o.receiveShadow = tier > 0; } }); return m; };
   const textures = [];
+  /* every screen is drawn at up to 2x its layout size (max 2048 px a side) so text stays sharp when the camera gets close */
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
   function canvasTex(w, h, draw) {
-    const cv = D.createElement('canvas'); cv.width = w; cv.height = h;
-    const tex = new CanvasTexture(cv); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 4;
-    const paint = () => { const g = cv.getContext('2d'); g.clearRect(0, 0, w, h); draw(g, w, h); tex.needsUpdate = true; };
+    const s = Math.min(2, 2048 / Math.max(w, h));
+    const cv = D.createElement('canvas'); cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+    const tex = new CanvasTexture(cv); tex.colorSpace = SRGBColorSpace; tex.anisotropy = maxAniso;
+    const paint = () => { const g = cv.getContext('2d'); g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; draw(g, w, h); tex.needsUpdate = true; };
     paint(); textures.push(paint); return tex;
   }
   const font = (wt, px, fam = 'Manrope') => `${wt} ${px}px ${fam}, system-ui, sans-serif`;
   function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
-  function screenPlane(w, h, tex, intensity = 0.8) {
-    return new Mesh(new PlaneGeometry(w, h), new MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: intensity, roughness: 0.4 }));
+  /* screens show their picture as-is: unlit, outside tone mapping, and below the glow threshold so text stays readable */
+  function screenPlane(w, h, tex, level = 0.9) {
+    const m = new MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true });
+    m.color.setScalar(level); m.userData.level = level;
+    return new Mesh(new PlaneGeometry(w, h), m);
   }
+  const setLevel = (mesh, v) => mesh.material.color.setScalar(v);
   const LIMB = new CapsuleGeometry(0.1, 0.5, 4, 10);
   const SHOE = new BoxGeometry(0.24, 0.14, 0.42);
   const TORSO = new LatheGeometry([[0, 0], [0.3, 0.02], [0.36, 0.3], [0.42, 0.72], [0.46, 0.86], [0.3, 0.98], [0.12, 1.04], [0, 1.05]].map(([x, y]) => new Vector2(x, y)), 24);
@@ -252,9 +260,9 @@ function start(section) {
   const awning = new Mesh(new BoxGeometry(4.6, 0.12, 1.4), new MeshStandardMaterial({ map: awnTex, roughness: 0.8 }));
   awning.position.set(0, 3.05, 1.9); awning.rotation.x = 0.28; shop.add(awning);
   const winTex = canvasTex(256, 160, (g, w, h) => { g.fillStyle = '#060a22'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2a3680'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); for (let i = 0; i < 3; i++) { g.fillStyle = '#1b2460'; g.fillRect(24, 40 + i * 42, w - 48, 6); for (let j = 0; j < 5; j++) { g.fillStyle = ['#e8b26a', '#d9905a', '#f1cf8a'][(i + j) % 3]; g.beginPath(); g.ellipse(46 + j * 42, 32 + i * 42, 15, 9, 0, 0, 7); g.fill(); } } });
-  const shopWin = screenPlane(2.6, 1.6, winTex, 0.4); shopWin.position.set(0, 1.5, 1.61); shop.add(shopWin);
+  const shopWin = screenPlane(2.6, 1.6, winTex); shopWin.position.set(0, 1.5, 1.61); shop.add(shopWin);
   const signTex = canvasTex(512, 128, (g, w, h) => { g.fillStyle = '#0a0f2c'; rr(g, 0, 0, w, h, 28); g.fill(); g.fillStyle = '#c6ff2e'; g.font = font(900, 64, 'Unbounded'); g.textAlign = 'center'; g.fillText('OPEN', w / 2, h / 2 + 22); });
-  const sign = screenPlane(2.4, 0.6, signTex, 0.05); sign.position.set(0, 3.55, 1.7); shop.add(sign);
+  const sign = screenPlane(2.4, 0.6, signTex); sign.position.set(0, 3.55, 1.7); shop.add(sign);
   const door = new Mesh(new BoxGeometry(0.9, 2, 0.08), std(0x1238ff, { roughness: 0.5 })); door.position.set(1.55, 1, 1.62); shop.add(door);
   const roof = new Mesh(new BoxGeometry(4.5, 0.25, 3.5), std(0x161c4a)); roof.position.y = 3.12; shop.add(roof);
   scene.add(shadow(shop));
@@ -278,8 +286,8 @@ function start(section) {
     g.fillStyle = '#1238ff'; g.font = font(800, 44); g.fillText('Your business · top result', 230, 186);
     g.fillStyle = '#4a5682'; g.font = font(700, 32); g.fillText('★★★★★  Open now · Book online', 56, 290);
   });
-  const top1 = screenPlane(5.2, 1.83, top1Tex, 0.55); top1.position.set(5.5, 11.5, -143); scene.add(top1);
-  const search = screenPlane(5.2, 1.83, searchTex, 0.55); search.position.set(-1.6, 6.2, 3.6); scene.add(search);
+  const top1 = screenPlane(5.2, 1.83, top1Tex); top1.position.set(5.5, 11.5, -143); scene.add(top1);
+  const search = screenPlane(5.2, 1.83, searchTex); search.position.set(-1.6, 6.2, 3.6); scene.add(search);
   /* passers-by who never look */
   const walkers = [];
   for (let i = 0; i < (tier ? 7 : 4); i++) {
@@ -303,26 +311,28 @@ function start(section) {
     for (let i = 0; i < 3; i++) { const x = 90 + i * 490; g.fillStyle = '#f2f5ff'; rr(g, x, 640, 440, 300, 26); g.fill(); g.fillStyle = ['#1238ff', '#c6ff2e', '#0a0f2c'][i]; rr(g, x + 30, 670, 120, 120, 24); g.fill(); g.fillStyle = '#0a0f2c'; g.font = font(800, 34); g.fillText(['Products', 'Bookings', 'Reviews'][i], x + 30, 850); g.fillStyle = '#c4cbe4'; rr(g, x + 30, 880, 300, 18, 9); g.fill(); }
   });
   const siteFrame = new Mesh(new BoxGeometry(17, 10.9, 0.5), std(C.ink, { roughness: 0.35, metalness: 0.5 }));
-  const screen = screenPlane(16.2, 10.1, siteTex, 1.1); screen.position.z = 0.26;
+  const screen = screenPlane(16.2, 10.1, siteTex); screen.position.z = 0.26;
   const siteInner = new Group(); siteInner.add(siteFrame, screen); siteInner.position.y = 6.2; site.add(siteInner);
   const siteLight = new PointLight(0x5f7cff, 0, 40, 1.6); siteLight.position.set(0, 6, 6); site.add(siteLight);
   scene.add(shadow(site));
 
   /* ---------- station 3: an app in every pocket ---------- */
   const apps = new Group(); apps.position.set(13, 0, -58);
-  const APP = [
+  const APP_ALL = [
     ['Bookings', (g, w, h) => { g.fillStyle = '#0a0f2c'; g.font = font(800, 40); g.fillText('Book a slot', 40, 120); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = (r * 4 + c) % 5 === 2 ? '#1238ff' : '#eef2ff'; rr(g, 40 + c * 105, 170 + r * 105, 90, 90, 18); g.fill(); } g.fillStyle = '#c6ff2e'; rr(g, 40, 620, 420, 90, 45); g.fill(); g.fillStyle = '#0a0f2c'; g.fillText('Confirm ✓', 150, 680); }],
     ['Payments', (g, w, h) => { g.fillStyle = '#1238ff'; g.fillRect(0, 0, w, h); g.fillStyle = '#c6ff2e'; g.beginPath(); g.arc(w / 2, 330, 120, 0, 7); g.fill(); g.strokeStyle = '#0a0f2c'; g.lineWidth = 22; g.beginPath(); g.moveTo(w / 2 - 55, 330); g.lineTo(w / 2 - 10, 375); g.lineTo(w / 2 + 60, 285); g.stroke(); g.fillStyle = '#fff'; g.font = font(800, 46); g.textAlign = 'center'; g.fillText('Payment received', w / 2, 560); }],
     ['Members', (g, w, h) => { g.fillStyle = '#0a0f2c'; g.fillRect(0, 0, w, h); g.fillStyle = '#c6ff2e'; rr(g, 40, 140, w - 80, 260, 30); g.fill(); g.fillStyle = '#0a0f2c'; g.font = font(900, 46, 'Unbounded'); g.fillText('MEMBER', 80, 240); g.font = font(700, 30); g.fillText('Gold · active', 80, 300); g.fillStyle = '#ffffff'; g.font = font(700, 34); g.fillText('Next class 7:00', 60, 500); }],
     ['Dashboard', (g, w, h) => { g.fillStyle = '#fbf6ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#0a0f2c'; g.font = font(800, 40); g.fillText('This week', 40, 110); for (let i = 0; i < 6; i++) { const bh = 90 + ((i * 53) % 230); g.fillStyle = i === 5 ? '#1238ff' : '#c9d3ff'; rr(g, 50 + i * 72, 560 - bh, 50, bh, 12); g.fill(); } g.fillStyle = '#1238ff'; g.font = font(900, 56, 'Unbounded'); g.fillText('Growing', 40, 700); }],
     ['Orders', (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); for (let i = 0; i < 5; i++) { g.fillStyle = '#eef2ff'; rr(g, 40, 90 + i * 130, w - 80, 108, 22); g.fill(); g.fillStyle = '#1238ff'; rr(g, 60, 110 + i * 130, 68, 68, 16); g.fill(); g.fillStyle = '#0a0f2c'; g.font = font(700, 32); g.fillText('New order #' + (2041 + i), 150, 155 + i * 130); } }],
   ];
+  const APP = [APP_ALL[0], APP_ALL[1], APP_ALL[3]];
+  const appRow = new Group(); apps.add(appRow);
   const phones = APP.map(([, draw], i) => {
     const tex = canvasTex(500, 1000, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); draw(g, w, h); g.fillStyle = '#0a0f2c'; rr(g, w / 2 - 70, 24, 140, 30, 15); g.fill(); });
     const p = new Group();
     const body = new Mesh(new BoxGeometry(1.9, 3.8, 0.18), std(C.ink, { roughness: 0.3, metalness: 0.6 }));
-    const sc = screenPlane(1.72, 3.6, tex, 0.7); sc.position.z = 0.1;
-    p.add(body, sc); p.userData.a = (i / APP.length) * Math.PI * 2; apps.add(p);
+    const sc = screenPlane(1.72, 3.6, tex); sc.position.z = 0.1;
+    p.add(body, sc); appRow.add(p);
     return shadow(p);
   });
   const appLight = new PointLight(C.lime, 0, 30, 1.5); appLight.position.set(0, 5, 0); apps.add(appLight);
@@ -339,7 +349,7 @@ function start(section) {
   const BUB = [['Are you open on Sunday?', 0], ['Yes, 10 AM to 6 PM. Want a slot?', 1], ['Booked ✓  2:14 AM', 1], ['New lead emailed to the owner', 1]];
   const bubbles = BUB.map(([txt, me], i) => {
     const tex = canvasTex(900, 180, (g, w, h) => { g.fillStyle = me ? '#c6ff2e' : '#fbf6ec'; rr(g, 6, 6, w - 12, h - 12, 70); g.fill(); g.fillStyle = '#0a0f2c'; g.font = font(800, 54); g.textAlign = 'center'; g.fillText(txt, w / 2, h / 2 + 18); });
-    const m = screenPlane(5, 1, tex, 0.6); m.position.set(me ? 5.2 : -4.6, 9.4 - i * 1.4, 0.5); m.scale.setScalar(0.001); ai.add(m); return m;
+    const m = screenPlane(5, 1, tex); m.position.set(me ? 5.2 : -4.6, 9.4 - i * 1.4, 0.5); m.scale.setScalar(0.001); ai.add(m); return m;
   });
   scene.add(ai);
 
@@ -355,7 +365,7 @@ function start(section) {
     const b = new Group();
     const post = new Mesh(new CylinderGeometry(0.18, 0.22, 5, 10), std(0x1b2250)); post.position.y = 2.5;
     const bd = new Mesh(new BoxGeometry(8.4, 4.9, 0.3), std(C.ink, { metalness: 0.4 })); bd.position.y = 7.2;
-    const fc = screenPlane(8, 4.66, tex, 0.62); fc.position.set(0, 7.2, 0.16);
+    const fc = screenPlane(8, 4.66, tex); fc.position.set(0, 7.2, 0.16);
     b.add(post, bd, fc);
     const a = (i - 1) * 0.62; b.position.set(Math.sin(a) * 13, 0, -Math.cos(a) * 9); b.rotation.y = -a;
     b.userData.final = b.position.clone(); ads.add(b); return shadow(b);
@@ -425,7 +435,7 @@ function start(section) {
     [new Vector3(-5.5, 3.6, 35), new Vector3(1.5, 5, -60)],
     [new Vector3(7.5, 3.4, 15), new Vector3(-4.6, 2.6, 1)],
     [new Vector3(-10, 4.2, -6), new Vector3(-1, 6, -32)],
-    [new Vector3(21, 5.2, -43), new Vector3(13, 4.2, -58)],
+    [new Vector3(5.5, 4.4, -44.5), new Vector3(13, 3.9, -57)],
     [new Vector3(-7, 3.4, -66), new Vector3(3, 5.4, -88)],
     [new Vector3(10, 5.4, -90), new Vector3(-12, 6.5, -114)],
     [new Vector3(14, 8.5, -126), new Vector3(3, 8.5, -147)],
@@ -442,9 +452,9 @@ function start(section) {
   /* ---------- post-processing ---------- */
   let composer = null, bloom = null;
   if (tier > 0) try {
-    composer = new EffectComposer(renderer);
+    composer = new EffectComposer(renderer, new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 }));
     composer.addPass(new RenderPass(scene, camera));
-    bloom = new UnrealBloomPass(new Vector2(256, 256), tier === 0 ? 0.42 : 0.5, 0.5, 0.9);
+    bloom = new UnrealBloomPass(new Vector2(256, 256), 0.55, 0.45, 1.0);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
   } catch (e) { composer = null; }
@@ -491,7 +501,7 @@ function start(section) {
     if (!section.classList.contains('st-gl')) section.classList.add('st-gl');
     /* adaptive quality: if frames stay slow, lower the resolution once or twice */
     if (dt > 0.034) slow++; else slow = Math.max(0, slow - 1);
-    if (slow > 50 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); slow = 0; }
+    if (slow > 60 && dpr > 1.25) { dpr = Math.max(1.25, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); slow = 0; }
     requestAnimationFrame(frame);
   }
 
@@ -544,8 +554,8 @@ function start(section) {
 
     /* 1 — the unseen shop */
     const lit = clamp01((c - 1.7) * 2);
-    sign.material.emissiveIntensity = 0.05 + lit * 1.6;
-    shopWin.material.emissiveIntensity = 0.35 + lit * 0.6;
+    setLevel(sign, 0.25 + lit * 0.75);
+    setLevel(shopWin, 0.45 + lit * 0.45);
     const sIn = back(seg(c, 0.75, 0.35)) * (1 - seg(c, 1.75, 0.3));
     search.scale.setScalar(Math.max(0.001, sIn)); search.lookAt(camera.position);
     walkers.forEach((w, i) => {
@@ -558,17 +568,18 @@ function start(section) {
     /* 2 — the website rises */
     const rise = back(seg(c, 1.85, 0.55));
     siteInner.position.y = MathUtils.lerp(-6, 6.2, rise); siteInner.rotation.x = (1 - rise) * 0.5;
-    screen.material.emissiveIntensity = 0.15 + rise * 0.62;
+    setLevel(screen, 0.25 + rise * 0.65);
     siteLight.intensity = rise * 90;
 
     /* 3 — phones orbit */
     const pIn = seg(c, 2.85, 0.5);
+    appRow.rotation.y = Math.atan2(camera.position.x - apps.position.x, camera.position.z - apps.position.z);
     phones.forEach((ph, i) => {
-      const off = i - 2, e = back(clamp01(pIn * 1.4 - i * 0.08));
-      const yaw = Math.atan2(camera.position.x - apps.position.x, camera.position.z - apps.position.z);
-      const r = 6.5, a = yaw + off * 0.32;
-      ph.position.set(Math.sin(a) * r * 0.55, MathUtils.lerp(-4, 3.6 + Math.abs(off) * -0.35 + Math.sin(time * 1.2 + i) * 0.22, e), Math.cos(a) * r * 0.55 - 1);
-      ph.rotation.set(0, a, off * -0.06); ph.scale.setScalar(Math.max(0.001, e * 1.08));
+      const off = i - 1, e = back(clamp01(pIn * 1.5 - i * 0.16));
+      const float = RM ? 0 : Math.sin(time * 1.1 + i * 1.7) * 0.18;
+      ph.position.set(off * 2.75, MathUtils.lerp(-5, 3.4 + float + (off === 0 ? 0.35 : 0), e), off === 0 ? 0.7 : 0);
+      ph.rotation.set(0, -off * 0.16, 0);
+      ph.scale.setScalar(Math.max(0.001, e * (off === 0 ? 1.18 : 1)));
     });
     appLight.intensity = pIn * 40;
 
@@ -577,7 +588,7 @@ function start(section) {
     const oOut = 1 - seg(c, 5.05, 0.35);
     orb.scale.setScalar(Math.max(0.001, back(oIn) * oOut));
     orb.rotation.y = time * 0.4; shell.rotation.x = time * 0.25; ring.rotation.z = time * 0.6;
-    core.material.emissiveIntensity = 1.6 + Math.sin(time * 3) * 0.5;
+    core.material.emissiveIntensity = 1.15 + Math.sin(time * 3) * 0.25;
     aiLight.intensity = oIn * oOut * 50;
     bubbles.forEach((b, i) => { const e = back(seg(c, 4.05 + i * 0.13, 0.12)) * oOut; b.scale.setScalar(Math.max(0.001, e)); b.lookAt(camera.position); });
 

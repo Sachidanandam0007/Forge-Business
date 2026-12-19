@@ -54,4 +54,4 @@ filters();upd();vids();
 })();
 
 /* the 3D story is fetched as soon as the page is parsed; the text is already on screen */
-import("./story.js?v=20261219b").catch(function(){var s=document.querySelector(".story");if(s)s.classList.add("st-nogl")});
+import("./story.js?v=20261219c").catch(function(){var s=document.querySelector(".story");if(s)s.classList.add("st-nogl")});
