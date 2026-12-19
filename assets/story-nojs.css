@@ -1,0 +1,7 @@
+/* Forge story: layout when JavaScript is off (loaded inside <noscript>) */
+/* without JavaScript: no pinning, chapters stacked */
+.story,.story:not(.st-gl):not(.st-nogl){height:auto}
+.st-stage{position:relative;height:auto;padding:120px 0 40px}
+.st-ch{position:relative;inset:auto;transform:none;opacity:1;filter:none;margin:0 auto 56px;width:var(--wrap)}
+.story canvas,.st-rail,.st-map,.st-hint,.st-vig,.st-skip{display:none}
+

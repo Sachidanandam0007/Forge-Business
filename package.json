@@ -1,0 +1,12 @@
+{
+  "name": "forge-business",
+  "private": true,
+  "description": "forgeyourimpression.com — static site. Only the 3D story is built; everything else is plain HTML.",
+  "scripts": {
+    "build": "esbuild src/story/story.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=assets/story.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.171.0"
+  }
+}
