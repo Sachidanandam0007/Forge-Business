@@ -11,7 +11,7 @@ var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){r
 /* header: collapses to a menu square after the hero */
 var hd=$("#hd");function sc(){hd.classList.toggle("sc",scrollY>Math.min(innerHeight*.5,420))}addEventListener("scroll",sc,{passive:true});sc();
 var bg=$("#burger"),mp=$("#mpanel"),mb=$("#mback");
-function menu(o){mp.classList.toggle("open",o);hd.classList.toggle("mo",o);mb.classList.toggle("open",o);bg.setAttribute("aria-expanded",o);bg.setAttribute("aria-label",o?"Close menu":"Open menu");if(o)hd.classList.add("sc");else sc()}
+function menu(o){if(!o&&mp.classList.contains("open")&&mp.contains(D.activeElement))bg.focus();mp.classList.toggle("open",o);hd.classList.toggle("mo",o);mb.classList.toggle("open",o);bg.setAttribute("aria-expanded",o);bg.setAttribute("aria-label",o?"Close menu":"Open menu");if(o)hd.classList.add("sc");else sc()}
 bg.onclick=function(){menu(!mp.classList.contains("open"))};mb.onclick=function(){menu(false)};
 $$("a,button",mp).forEach(function(a){a.addEventListener("click",function(){menu(false)})});
 
@@ -49,13 +49,13 @@ $("#leadX").onclick=closeLead;dlg.addEventListener("click",function(e){if(e.targ
 /* ---------- Forge AI chat bot (answers + captures email to inbox) ---------- */
 var ch=$("#chat"),log=$("#log"),aiB=$("#aiBtn"),greeted=false,hist=[],wantEmail=false;
 var KB=[
- [/price|cost|how much|budget|rate|charge|₹|rupee|fee|\$|quote/i,'Every Forge project is <b>priced custom</b>: after a free 15-minute call you get a <b>fixed written quote</b> before any work begins. Domain and hosting are paid by you, so you own them. Want a fixed quote? Type your email and I\'ll pass it to Sachin.',true],
+ [/price|cost|how much|budget|rate|charge|₹|rupee|fee|\$|quote/i,'Every Forge project is <b>priced custom</b>: after a free 15-minute call you get a <b>custom written quote</b> before any work begins. Domain and hosting are paid by you, so you own them. Want a custom quote? Type your email and I\'ll pass it to Sachin.',true],
  [/market|ads?\b|instagram|social|reels?|leads?|grow|meta|facebook|google ads|campaign/i,'Digital marketing at Forge = Meta &amp; Google ads + Instagram Reels + social media + email/WhatsApp follow-ups + landing pages, reported monthly on leads and cost per lead. Type your email for a free growth plan.',true],
  [/\bai\b|agent|bot|automat|assistant|whatsapp/i,'AI agents reply to every website or WhatsApp enquiry in seconds, 24/7, capture the lead and book it into your calendar. Pricing is a custom quote based on your workflow. Want a demo? Type your email.',true],
- [/\bapps?\b|android|ios|iphone|mobile app/i,'Forge builds web, Android and iOS apps, from MVPs to full products with payments and dashboards. Each app gets a fixed quote. Type your email and Sachin will reply.',true],
+ [/\bapps?\b|android|ios|iphone|mobile app/i,'Forge builds web, Android and iOS apps, from MVPs to full products with payments and dashboards. Each app gets a custom written quote. Type your email and Sachin will reply.',true],
  [/seo|google search|rank|search/i,'Every Forge website is built fast, mobile-first and search-ready, with structured data so Google and AI assistants understand your business. Want a review of your current site? Type your email.',true],
- [/portfolio|resume|cv|student|linkedin|personal/i,'Custom portfolio websites with projects, case studies and resume, priced with a fixed quote after a free call. <a href="#work">See our work</a>.',false],
- [/website|site|shop|store|clinic|business|landing|shopify|e-?commerce/i,'Business and e-commerce websites, priced custom with a fixed quote: custom design, Shopify or web store, booking and enquiry flows. <a href="#work">See projects</a>.',false],
+ [/portfolio|resume|cv|student|linkedin|personal/i,'Custom portfolio websites with projects, case studies and resume, priced with a custom quote after a free call. <a href="#work">See our work</a>.',false],
+ [/website|site|shop|store|clinic|business|landing|shopify|e-?commerce/i,'Business and e-commerce websites, priced custom with a written quote: custom design, Shopify or web store, booking and enquiry flows. <a href="#work">See projects</a>.',false],
  [/own|domain|hosting|source code/i,'You own everything: domain and hosting are in your name, and you get the full source code and logins after final payment.',false],
  [/how long|time|days|weeks|deliver|deadline|launch/i,'Portfolio sites usually launch in 1–2 weeks, business sites in 2–4 weeks, stores and AI agents in 3–4 weeks. Your quote confirms the exact date.',false],
  [/where|location|country|based|abroad|international|remote/i,'Forge works fully online with clients anywhere in the world, with quotes in INR or USD and calls at a time that suits you.',false],
@@ -64,7 +64,7 @@ var KB=[
  [/thank|great|cool|ok|nice/i,'Happy to help! Anything else? You can also <button class="inl" type="button" data-lead="Free consultation">book a free call</button>',false]
 ];
 function add(c,h){var d=D.createElement("div");d.className="msg "+c;d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function chat(o){ch.classList.toggle("open",o);aiB.setAttribute("aria-expanded",o);$("#aiDot").style.display="none";
+function chat(o){if(!o&&ch.contains(D.activeElement))aiB.focus();ch.classList.toggle("open",o);aiB.setAttribute("aria-expanded",o);$("#aiDot").style.display="none";
   if(o){if(!greeted){greeted=true;add("b","Hi! I'm <b>Forge AI</b>. Ask me about prices, websites, apps, AI agents or digital marketing. Leave your email anytime and Sachin will reply personally.")}setTimeout(function(){$("#ci").focus()},300)}}
 aiB.onclick=function(){chat(!ch.classList.contains("open"))};$("#chatX").onclick=function(){chat(false)};
 log.addEventListener("click",function(e){if(e.target.closest('a[href^="#"]')&&innerWidth<=620)chat(false)});
