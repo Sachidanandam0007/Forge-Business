@@ -146,7 +146,7 @@ html:not(.fgm) .sg-cards{display:none}
 .lowp .sg-grid{display:none}
 @keyframes sgGrid{to{transform:translate3d(0,calc(var(--cell)*-1),0)}}
 .sg-fog{position:absolute;inset:0;background:radial-gradient(130% 70% at 50% 115%,#090c1d8c,transparent 62%),radial-gradient(90% 60% at 100% 0%,#090c1d55,transparent 70%);opacity:.9}
-.sg-shade{position:absolute;inset:0;opacity:0;background:linear-gradient(0deg,#0b0c0fd0 0%,#0b0c0f40 34%,transparent 58%),linear-gradient(90deg,#0b0c0f80,transparent 46%)}
+.sg-shade{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 60% 55% at 0% 100%,#0b0c0fb3,transparent 70%),linear-gradient(0deg,#0b0c0fd0 0%,#0b0c0f40 34%,transparent 58%),linear-gradient(90deg,#0b0c0f80,transparent 46%)}
 .sg-shade.deep{background:linear-gradient(0deg,#0b0c0fd9 0%,#0b0c0f55 36%,transparent 60%),linear-gradient(90deg,#0b0c0f8c,transparent 50%),linear-gradient(180deg,#0b0c0f66,transparent 32%)}
 
 /* hero (transparent: the stage behind it shows the Forge mark and the glass cards) */

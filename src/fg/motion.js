@@ -266,7 +266,7 @@ function setStep(k) {
 }
 
 /* ------------------------------------------------------------------ arc (segment E) */
-let arcLen = 0, arcCum = [], arcSL = 0, arcW = 0, arcH = 0;
+let arcLen = 0, arcCum = [], arcSL = 0, arcW = 0, arcH = 0, arcFT = 0;
 function arcShape() {
   if (!arcP) return;
   const d = innerWidth < 620 ? "M-20 600 C 220 590 420 560 600 480 S 880 330 1040 290" : "M-20 600 C 260 560 460 460 640 300 S 900 40 1040 -20";
@@ -278,6 +278,11 @@ function arcMeasure() { // screen-space lengths (the svg is stretched, so user-s
   let prev = arcP.getPointAtLength(0);
   for (let i = 1; i <= 160; i++) { const p = arcP.getPointAtLength((arcLen * i) / 160); arcSL += Math.hypot(((p.x - prev.x) / 1000) * arcW, ((p.y - prev.y) / 600) * arcH); arcCum.push(arcSL); prev = p; }
   arcP.style.strokeDasharray = arcSL.toFixed(1) + " " + (arcSL + 10).toFixed(1);
+  // screen y of the mark's top at the last rest (from the render: 45.7% down the desktop clip, 60.4% down the phone clip),
+  // through the stage zoom (1.03 about 72% 28%) and object-fit:cover, so the dot's drop-line lands on the mark
+  const m = mqMob.matches, iw = m ? 540 : 1280, ih = m ? 960 : 720, z = RM ? 1 : 1.03;
+  const eW = G.vw * z, eH = G.clipH * z, eT = -G.clipH * (z - 1) * 0.28, sc = Math.max(eW / iw, eH / ih), cH = ih * sc;
+  arcFT = eT + (eH - cH) * 0.5 + (m ? 0.604 : 0.457) * cH;
 }
 function drawArc(tE) {
   if (!arc || !arcLen) return;
@@ -289,7 +294,9 @@ function drawArc(tE) {
   arcP.style.strokeDashoffset = (arcSL - cl).toFixed(1);
   if (arcR) arcR.setAttribute("width", (pt.x + 20).toFixed(1));
   arc.style.setProperty("--dx", ((pt.x / 1000) * arcW).toFixed(1) + "px");
-  arc.style.setProperty("--dy", ((pt.y / 600) * arcH).toFixed(1) + "px");
+  const dyPx = (pt.y / 600) * arcH;
+  arc.style.setProperty("--dy", dyPx.toFixed(1) + "px");
+  arc.style.setProperty("--lh", Math.max(0, arcFT - dyPx - 21).toFixed(0) + "px");
 }
 
 /* ------------------------------------------------------------------ 5-bar sequence progress */

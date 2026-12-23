@@ -6,11 +6,11 @@ def build():
     SKY_LO = srgb('#e8d3bd'); SKY_HI = srgb('#5f708a')
     world(SKY_LO, 1.1, top=SKY_HI, lo=0.0, hi=0.3)
 
-    def fogmat(name, low, high, fog=srgb('#cdd1d8'), near=8, far=70, rough=0.85, bump=0.4, snow=False):
+    def fogmat(name, low, high, fog=srgb('#cdd1d8'), near=8, far=70, rough=0.85, bump=0.15, snow=False):
         m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; n = nt.nodes; l = nt.links
         b = n['Principled BSDF']; out = n['Material Output']
         tc = n.new('ShaderNodeTexCoord'); sep = n.new('ShaderNodeSeparateXYZ'); l.new(tc.outputs['Generated'], sep.inputs[0])
-        noise = n.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 3.0; noise.inputs['Detail'].default_value = 12
+        noise = n.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 0.06; noise.inputs['Detail'].default_value = 3
         l.new(tc.outputs['Object'], noise.inputs['Vector'])
         mapr = n.new('ShaderNodeMapRange'); mapr.inputs['From Min'].default_value = 0.15; mapr.inputs['From Max'].default_value = 1.25
         add = n.new('ShaderNodeMath'); add.operation = 'ADD'; l.new(sep.outputs['Z'], add.inputs[0]); nm = n.new('ShaderNodeMath'); nm.operation = 'MULTIPLY'; nm.inputs[1].default_value = 0.35; l.new(noise.outputs['Fac'], nm.inputs[0]); l.new(nm.outputs[0], add.inputs[1])
@@ -22,7 +22,7 @@ def build():
             e = ramp.color_ramp.elements.new(0.86); e.color = srgb('#f2f4f7')
         l.new(ramp.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough
         bmp = n.new('ShaderNodeBump'); bmp.inputs['Strength'].default_value = bump
-        n2 = n.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 40; n2.inputs['Detail'].default_value = 8
+        n2 = n.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 0.6; n2.inputs['Detail'].default_value = 2
         l.new(tc.outputs['Object'], n2.inputs['Vector']); l.new(n2.outputs['Fac'], bmp.inputs['Height']); l.new(bmp.outputs['Normal'], b.inputs['Normal'])
         # distance fog: mix shader to emission of fog colour by camera depth
         cam = n.new('ShaderNodeCameraData'); fr = n.new('ShaderNodeMapRange')
@@ -70,10 +70,10 @@ def build():
     rock_lo, rock_hi = srgb('#26271f'), srgb('#a7a396')
     near_lo, near_hi = srgb('#1c2216'), srgb('#4f4c36')
     # far range (big, misty), mid range, near hill
-    terrain('far', 520, 200, 420, 170, (0, 260, -6), 95, 4, 11, fogmat('mf', rock_lo, srgb('#b9b6ad'), fog=srgb('#d9cfc4'), near=160, far=1600, rough=0.9, snow=True))
-    terrain('mid', 260, 120, 360, 170, (40, 105, -5), 62, 3, 7, fogmat('mm', rock_lo, rock_hi, fog=srgb('#d2cbc3'), near=60, far=1100, snow=True))
+    terrain('far', 520, 200, 420, 170, (0, 260, -6), 95, 4, 11, fogmat('mf', rock_lo, srgb('#b9b6ad'), fog=srgb('#e3d3c2'), near=110, far=1000, rough=0.9, bump=0.0, snow=True))
+    terrain('mid', 260, 120, 360, 170, (40, 105, -5), 62, 3, 7, fogmat('mm', rock_lo, rock_hi, fog=srgb('#dccdbe'), near=45, far=640, bump=0.0, snow=True))
     bpy.ops.mesh.primitive_plane_add(size=900, location=(0, 300, -4.6)); bpy.context.active_object.data.materials.append(fogmat('valley', near_lo, near_lo, near=6, far=420))
-    near = terrain('near', 90, 50, 300, 170, (-4, 18, -3.5), 6.0, 2, 5, fogmat('mn', near_lo, near_hi, near=6, far=320, bump=0.8), power=1.2)
+    near = terrain('near', 90, 50, 300, 170, (-4, 18, -3.5), 6.0, 2, 5, fogmat('mn', near_lo, near_hi, near=6, far=300, bump=0.3), power=1.2)
 
     foot = True
     if foot:
@@ -83,15 +83,19 @@ def build():
         hit, loc, *_ = bpy.context.scene.ray_cast(dg, (MX, MY, 200), (0, 0, -1))
         gz = loc.z if hit else 0.0
         print('ground', gz)
-        body, tri = logo_mesh('mark', depth=0.7, scale=0.0042, bevel=0.03)
+        MS = 0.005
+        body, tri = logo_mesh('mark', depth=0.8, scale=MS, bevel=0.035)
         for o in (body, tri):
-            o.rotation_euler = (math.radians(90), 0, math.radians(-16)); o.location = (MX, MY, gz + 1045*0.0042/2 - 0.35)
-        body.data.materials.append(mat_principled('ink', base=srgb('#141a33'), rough=0.3, metal=0.5, coat=1.0))
-        tri.data.materials.append(mat_principled('blue', base=BLUE, rough=0.2, coat=1.0, emit=BLUE, emit_str=0.9))
+            o.rotation_euler = (math.radians(90), 0, math.radians(-16)); o.location = (MX, MY, gz + 1045*MS/2 + 0.25)
+        body.data.materials.append(mat_principled('ink', base=srgb('#4a5a9c'), rough=0.2, metal=0.9, coat=1.0))
+        tri.data.materials.append(mat_principled('blue', base=BLUE, rough=0.2, coat=1.0, emit=BLUE, emit_str=1.3))
         for o in (body, tri):
             bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.shade_smooth(); o.select_set(False)
 
-    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.5; sun.angle = math.radians(6); sun.color = (1.0, 0.8, 0.6)
-    so = link(bpy.data.objects.new('sun', sun)); so.rotation_euler = (math.radians(76), 0, math.radians(250))
+    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 4.6; sun.angle = math.radians(4); sun.color = (1.0, 0.78, 0.56)
+    so = link(bpy.data.objects.new('sun', sun)); so.rotation_euler = (math.radians(76), 0, math.radians(-62))
+    rim = bpy.data.lights.new('rim', 'SUN'); rim.energy = 1.4; rim.angle = math.radians(8); rim.color = (0.75, 0.82, 1.0)
+    ro = link(bpy.data.objects.new('rim', rim)); ro.rotation_euler = (math.radians(80), 0, math.radians(200))
+    return (body, tri)
 
 

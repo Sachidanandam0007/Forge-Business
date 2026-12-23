@@ -19,7 +19,7 @@ head = head.replace('<link rel="preload" href="fonts/unbounded.woff2" as="font" 
 head = re.sub(r'"dateModified":"[0-9-]+"', '"dateModified":"2026-12-23"', head)
 head = head.replace('<meta name="theme-color" content="#1238ff">', '<meta name="theme-color" content="#0b0c0f">')
 extra = (f'<link rel="preload" as="image" href="assets/img/fg/hero-env-1600.webp?v={V}" imagesrcset="assets/img/fg/hero-env-1600.webp?v={V} 1600w, assets/img/fg/hero-env.webp?v={V} 2560w" imagesizes="100vw" media="(min-width: 768px), (min-aspect-ratio: 801/1000)">\n'
-         f'<link rel="preload" as="image" href="assets/img/fg/hero-env-ph.webp?v={V}" media="(max-width: 767px) and (max-aspect-ratio: 4/5)">\n'
+         f'<link rel="preload" as="image" href="assets/img/fg/hero-env-ph.webp?v={V}" media="(max-aspect-ratio: 4/5)">\n'
          f'<link rel="stylesheet" href="assets/fg.css?v={V}">\n'
          f'<script src="assets/fg-boot.js?v={V}"></script>\n'
          f'<script src="assets/clarity.js" async></script>\n'

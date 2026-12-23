@@ -107,6 +107,12 @@ if SCENE == 'dark':
     for nm, lo, sz, en, col, sy in [('r2', (3.5, 3.0, 2.5), 2.5, 500, (0.92, 0.95, 1.0), None), ('l2', (-2.5, 2.6, 1.5), 2.0, 380, (0.35, 0.45, 1.0), None),
                                     ('k2', (-1.0, -4.5, 3.5), 4.0, 200, (1, 0.97, 0.94), None), ('s2', (-4.5, -1.0, 2.5), 6.0, 300, (0.85, 0.9, 1.0), 0.6)]:
         area(nm, add(G2, lo), (0, 0, 0), sz, en, col, size_y=sy); point_at(bpy.data.objects[nm], t2)
+    # the group lights don't reach the floor: no glare pools when the camera swings between groups
+    floor = [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0].name.startswith('floor')][0]
+    nofl = bpy.data.collections.new('nofloor'); nofl.objects.link(floor)
+    nofl.collection_objects[0].light_linking.link_state = 'EXCLUDE'
+    for nm in ('r1', 'l1', 'k1', 's1', 'r2', 'l2', 'k2', 's2'):
+        bpy.data.objects[nm].light_linking.receiver_collection = nofl
     bpy.context.view_layer.update()
     scr_c = lscr.matrix_world.translation.copy(); scr_n = (lscr.matrix_world.to_quaternion() @ Vector((0, 0, 1))).normalized()
 
@@ -122,19 +128,25 @@ if SCENE == 'dark':
     P3 = (scr_c + scr_n*(1.6 if not MB else 2.2), scr_c, 46 if not MB else 40)  # screen fills the frame
     C01 = Vector((LX+3.2, -2.5, 2.4)); T01 = Vector((LX+3.5, 3.5, 1.4))
     C12 = (P1[0]+P2[0])/2 + Vector((2.5, -2.0, 0.6)); T12 = (P1[1]+P2[1])/2 + Vector((1.0, 0, 0))
+    def lead(u, k): return ease(min(1.0, u*k))
     def pose(f):
-        if f <= 71: t = ease(f/71); a, c, b, ta, tb, tc = P0, C01, P1, P0[1], P1[1], T01
-        elif f <= 119: t = ease((f-71)/48); a, c, b, ta, tb, tc = P1, C12, P2, P1[1], P2[1], T12
+        if f <= 71:
+            u = f/71; t = ease(u); tt = lead(u, 1.55)
+            return bez(P0[0], C01, P1[0], t), P0[1].lerp(P1[1], tt), P0[2]+(P1[2]-P0[2])*t
+        elif f <= 119:
+            u = (f-71)/48; t = ease(u); tt = lead(u, 1.45)
+            return bez(P1[0], C12, P2[0], t), P1[1].lerp(P2[1], tt), P1[2]+(P2[2]-P1[2])*t
         else:
             t = ease_in(min(1, (f-119)/32)); a, b = P2, P3
             return a[0].lerp(b[0], t), a[1].lerp(b[1], t), a[2]+(b[2]-a[2])*t
         return bez(a[0], c, b[0], t), bez(ta, tc, tb, t), a[2]+(b[2]-a[2])*t
-    RANGE = (0, 151); RESTS = {1: 71, 2: 119}
+    RANGE = (0, 151); RESTS = {0: 0, 1: 71, 2: 119}
 
 # ---------------- LAND scene: mountains with the Forge mark on the ridge ----------------
 else:
     import s_land_lib as L
-    L.build()
+    MARK = L.build()
+    from bpy_extras.object_utils import world_to_camera_view as w2c
     if MB:
         P3 = (Vector((1.5, -16, 6.5)), Vector((3.5, 40, 3.5)), 24)
         P4 = (Vector((2.2, -6, 5.2)), Vector((3.2, 40, 3.0)), 26)
@@ -143,6 +155,39 @@ else:
         P3 = (Vector((-2, -14, 3.0)), Vector((10, 100, 9)), 30)
         P4 = (Vector((-6.0, -12, 3.2)), Vector((4.5, 30, 6.0)), 34)
         PS = (Vector((-1, -8, 12.0)), Vector((10, 100, 16)), 26)
+    # E: a real push. P4 is solved so the mark ends where the page's arc drop-line lands
+    # (desktop: centre 67% across, 58% down, 16% of frame height; phone: 62% / 70%, 11%).
+    bpy.context.view_layer.update()
+    corners = [o.matrix_world @ Vector(c) for o in MARK for c in o.bound_box]
+    mc = sum(corners, Vector((0, 0, 0)))/len(corners)
+    GOAL0 = (0.62, 1-0.66, 0.11) if MB else (0.671, 1-0.60, 0.16)
+    def proj(loc, tgt, lens):
+        cam.location = loc; point_at(cam, tgt); cd.lens = lens; bpy.context.view_layer.update()
+        ps = [w2c(sc, cam, c) for c in corners]
+        ys = [q.y for q in ps]; xs = [q.x for q in ps]
+        return (min(xs)+max(xs))/2, (min(ys)+max(ys))/2, max(ys)-min(ys)
+    def solve_p4():
+        d0 = P3[0]-mc; d0.z = 0; L0 = d0.length; d0.normalize()
+        yaw = math.radians(6); d = Vector((d0.x*math.cos(yaw)-d0.y*math.sin(yaw), d0.x*math.sin(yaw)+d0.y*math.cos(yaw), 0))
+        lens = P3[2]; dist = L0
+        h3 = proj(P3[0], P3[1], P3[2])[2]; GOAL = (GOAL0[0], GOAL0[1], h3*(1.45 if MB else 1.6))
+        for _ in range(40):
+            loc = mc + d*dist + Vector((0, 0, math.tan(math.radians(4+ (6 if MB else 2)))*dist + 1.2))
+            tgt = mc.copy()
+            for _ in range(8):
+                cx, cy, h = proj(loc, tgt, lens)
+                fwd = (tgt-loc).normalized(); right = fwd.cross(Vector((0, 0, 1))).normalized(); up = right.cross(fwd)
+                e = 0.02*(tgt-loc).length
+                ax, ay, _ = proj(loc, tgt+right*e, lens); bx, by, _ = proj(loc, tgt+up*e, lens)
+                J = [[(ax-cx)/e, (bx-cx)/e], [(ay-cy)/e, (by-cy)/e]]
+                det = J[0][0]*J[1][1]-J[0][1]*J[1][0]
+                ex, ey = GOAL[0]-cx, GOAL[1]-cy
+                da = (J[1][1]*ex - J[0][1]*ey)/det; db = (-J[1][0]*ex + J[0][0]*ey)/det
+                tgt = tgt + right*da + up*db
+            cx, cy, h = proj(loc, tgt, lens)
+            dist *= (h/GOAL[2])**0.8
+        print('P4 solved h3', round(h3,3), tuple(round(v, 2) for v in loc), tuple(round(v, 2) for v in tgt), 'ndc', round(cx, 3), round(cy, 3), round(h, 3))
+        return (loc, tgt, lens)
     def pose(f):
         if f <= 179: t = ease(max(0, (f-151)/28)); a, b = PS, P3
         else: t = ease((f-179)/60); a, b = P3, P4
@@ -152,13 +197,21 @@ else:
 cam = camera((0, -10, 2), (0, 0, 1), lens=46)
 cd = cam.data
 if MB: cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36 * 16/9 * 0.5625 * 1.0  # 36mm tall frame equivalent
+W, H = (540, 960) if MB else (1280, 720)
+sc.render.resolution_x, sc.render.resolution_y = W, H
+if SCENE != 'dark': P4 = solve_p4()
+HERO_L = {n: bpy.data.objects[n].data.energy for n in ('rim_r', 'rim_l', 'key', 'lime', 'strip', 'top')} if SCENE == 'dark' else {}
+HK = float(os.environ.get('HEROK', '-1'))
 def set_frame(f):
     loc, tgt, lens = pose(f); cam.location = loc; point_at(cam, tgt); cd.lens = lens
+    if HERO_L:
+        k = HK if HK >= 0 else 1.0
+        for n, e in HERO_L.items(): bpy.data.objects[n].data.energy = e*k
 
 sc.cycles.max_bounces = 4; sc.cycles.glossy_bounces = 2; sc.cycles.transmission_bounces = 2; sc.cycles.adaptive_threshold = 0.05
 W, H = (540, 960) if MB else (1280, 720)
 if MODE == 'test':
-    for f in ([0, 40, 71, 95, 119, 140, 151] if SCENE == 'dark' else [151, 165, 179, 210, 239]):
+    for f in ([int(x) for x in os.environ['TESTF'].split(',')] if os.environ.get('TESTF') else [0, 40, 71, 95, 119, 140, 151] if SCENE == 'dark' else [151, 165, 179, 210, 239]):
         set_frame(f); render(f'{OUTDIR}/test_{f:03d}.png', W, H, samples=6, pct=50)
 elif MODE == 'frames':
     a, b = RNG if RNG else RANGE
@@ -171,4 +224,4 @@ else:  # rest stills
     for k, f in RESTS.items():
         if os.path.exists(f'/home/claude/forge/seq/real/rest{k}{"-ph" if MB else ""}.png'): continue
         set_frame(f)
-        render(f'/home/claude/forge/seq/real/rest{k}{"-ph" if MB else ""}.png', 1080 if MB else 2560, 1920 if MB else 1440, samples=96)
+        render(f'/home/claude/forge/seq/real/rest{k}{"-ph" if MB else ""}.png', 1080 if MB else 2560, 1920 if MB else 1440, samples=64)
