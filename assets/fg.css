@@ -241,7 +241,7 @@ html:not(.fgm) .sg-cards{display:none}
 .work{background:var(--lt);padding:clamp(60px,8vw,130px) 0 clamp(50px,7vw,110px);text-align:center}
 .work h2{font-size:clamp(34px,4.6vw,72px);font-weight:400;letter-spacing:-.045em;max-width:14em;margin:0 auto clamp(34px,5vw,70px);padding:0 var(--pad)}
 .rail-w{position:relative}
-.rail{display:flex;gap:clamp(12px,1.4vw,20px);overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--pad) 6px;scrollbar-width:none;text-align:left;cursor:grab}
+.rail{display:flex;gap:clamp(12px,1.4vw,20px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scroll-padding-inline:var(--pad);padding:0 var(--pad) 6px;scrollbar-width:none;text-align:left;cursor:grab}
 .rail::-webkit-scrollbar{display:none}
 .rail.drag{cursor:grabbing;scroll-snap-type:none}.rail.drag *{pointer-events:none}
 .rc{flex:0 0 min(78vw,560px);scroll-snap-align:center;border-radius:var(--r);background:var(--g1);overflow:hidden;display:flex;flex-direction:column;position:relative}

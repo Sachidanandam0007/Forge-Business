@@ -147,10 +147,22 @@
     var pv = $("#prev"), nx = $("#next");
     pv && pv.addEventListener("click", function () { rail.scrollBy({ left: -step(), behavior: RM ? "auto" : "smooth" }); });
     nx && nx.addEventListener("click", function () { rail.scrollBy({ left: step(), behavior: RM ? "auto" : "smooth" }); });
-    var down = false, sx0 = 0, sl0 = 0, moved = 0;
-    rail.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = 0; sx0 = e.clientX; sl0 = rail.scrollLeft; });
-    addEventListener("pointermove", function (e) { if (!down) return; var dx = e.clientX - sx0; moved = Math.max(moved, Math.abs(dx)); if (moved > 6) rail.classList.add("drag"); rail.scrollLeft = sl0 - dx; });
-    addEventListener("pointerup", function () { if (!down) return; down = false; setTimeout(function () { rail.classList.remove("drag"); moved = 0; }, 0); });
+    var down = false, sx0 = 0, sl0 = 0, moved = 0, vx = 0, lx = 0, lt = 0;
+    rail.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = 0; vx = 0; sx0 = lx = e.clientX; lt = performance.now(); sl0 = rail.scrollLeft; });
+    addEventListener("pointermove", function (e) {
+      if (!down) return; var dx = e.clientX - sx0, t = performance.now(), dt = Math.max(1, t - lt);
+      vx = 0.8 * ((e.clientX - lx) / dt) + 0.2 * vx; lx = e.clientX; lt = t;
+      moved = Math.max(moved, Math.abs(dx)); if (moved > 6) rail.classList.add("drag"); rail.scrollLeft = sl0 - dx;
+    });
+    addEventListener("pointerup", function () {
+      if (!down) return; down = false;
+      if (moved > 6) { // throw: project the release speed, then land on the nearest card centre
+        var cards = rail.querySelectorAll(".rc"), want = rail.scrollLeft - (RM ? 0 : vx * 260), best = rail.scrollLeft, bd = 1e9, mid = rail.clientWidth / 2;
+        Array.prototype.forEach.call(cards, function (c) { var x = c.offsetLeft + c.offsetWidth / 2 - mid, d = Math.abs(x - want); if (d < bd) { bd = d; best = x; } });
+        rail.scrollTo({ left: Math.max(0, best), behavior: RM ? "auto" : "smooth" });
+        setTimeout(function () { rail.classList.remove("drag"); moved = 0; }, RM ? 0 : 520);
+      } else { rail.classList.remove("drag"); moved = 0; }
+    });
     rail.addEventListener("click", function (e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
     rail.addEventListener("keydown", function (e) { var bh = RM ? "auto" : "smooth"; if (e.key === "ArrowRight") { rail.scrollBy({ left: step(), behavior: bh }); e.preventDefault(); } if (e.key === "ArrowLeft") { rail.scrollBy({ left: -step(), behavior: bh }); e.preventDefault(); } });
   }

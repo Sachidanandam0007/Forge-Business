@@ -432,6 +432,7 @@ if (!RM) {
   lenis = new Lenis({
     lerp: innerWidth < 768 ? 1 : 0.065, smoothWheel: innerWidth >= 768, syncTouch: true, syncTouchLerp: 0.075,
     touchMultiplier: 1, wheelMultiplier: 1, autoRaf: false, anchors: false, autoResize: true,
+    allowNestedScroll: true, // a sideways swipe on the work cards scrolls the cards natively (momentum + snap), even when the finger drifts a little
     prevent: (n) => !!(n.closest && n.closest("#log,#mpanel,#chat,#lead,dialog,[data-lenis-prevent]"))
   });
   if (H.classList.contains("ld-on") && !W.__fgIntroAt) { lenis.stop(); }

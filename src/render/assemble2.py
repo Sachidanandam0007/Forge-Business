@@ -107,7 +107,13 @@ for i in range(LIM):
         a = np.asarray(Image.open(f'{MBL}/f{i:03d}.jpg').convert('RGB'), np.float32)
         if i <= 157: m = mdm(kout(i)); a = a*(1-m) + BLUE*m
         save(a, f'{OUTM}/f{i:03d}.jpg'); continue
+    if 72 <= i <= 151 and os.path.exists(f'{R}/mb/dark/f{i:03d}.jpg'):  # phone-framed render of step 2 (same camera through a 9:16 window, pulled back at the rest)
+        a = np.asarray(Image.open(f'{R}/mb/dark/f{i:03d}.jpg').convert('RGB'), np.float32)
+        if i >= 146: m = mdm(kin(i)); a = a*(1-m) + BLUE*m
+        save(a, f'{OUTM}/f{i:03d}.jpg'); continue
     c = crop(i)
+    if i >= 146:  # crop fallback keeps the dissolve
+        ca = np.asarray(c, np.float32); m = mdm(kin(i)); save(ca*(1-m) + BLUE*m, f'{OUTM}/f{i:03d}.jpg'); continue
     if i <= N and hb:
         ca = np.asarray(c, np.float32)
         e = sstep(i/N)
@@ -131,12 +137,14 @@ if LIM < 240: sys.exit(0)
 enc(OUTM, f'{REPO}/assets/video/seq-mb.mp4', 22)
 for k, f in {1: 71, 2: 119, 3: 179, 4: 239}.items():
     pm = f'{R}/rest{k}-ph.png'
-    if k >= 3 and os.path.exists(pm):
+    if k >= 2 and os.path.exists(pm):
         im = Image.open(pm).convert('RGB'); webp(im, f'{IMG}/rest{k}-ph.webp')
-        if k == 3: webp(im.resize((1000, 1778), Image.LANCZOS), f'{IMG}/foot-ph.webp', 82)
+        if k == 3 and not os.path.exists(f'{R}/foot-ph.png'): webp(im.resize((1000, 1778), Image.LANCZOS), f'{IMG}/foot-ph.webp', 82)
         continue
     p = f'{R}/rest{k}.png'
     if os.path.exists(p):
         im = Image.open(p).convert('RGB'); w, h = im.size; cw = round(h*9/16); x = max(0, min(w-cw, round(cxf(f)*w - cw/2)))
         webp(im.crop((x, 0, x+cw, h)), f'{IMG}/rest{k}-ph.webp')
+if os.path.exists(f'{R}/foot-ph.png'):  # closing section on phones: mark up and left, clear of the phone stack
+    webp(Image.open(f'{R}/foot-ph.png').convert('RGB').resize((1000, 1778), Image.LANCZOS), f'{IMG}/foot-ph.webp', 82)
 print('mb done')

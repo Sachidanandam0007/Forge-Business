@@ -11,6 +11,7 @@ args = sys.argv[sys.argv.index('--')+1:]
 SCENE, DEV, MODE = args[0], args[1], args[2]
 RNG = (int(args[3]), int(args[4])) if len(args) > 4 else None
 MB = DEV == 'mb'
+MBCROP = MB and SCENE == 'dark'  # phone dark frames: the desktop camera seen through a 9:16 window (lens shift), so they cut with the desktop crops
 T = TEX
 OUTDIR = f'/home/claude/forge/seq/real/{DEV}/{SCENE}'; os.makedirs(OUTDIR, exist_ok=True)
 sc = reset()
@@ -63,7 +64,7 @@ if SCENE == 'dark':
     world((0.004, 0.004, 0.006, 1), 1.0, top=(0.018, 0.02, 0.028, 1))
     bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.6))
     bpy.context.active_object.data.materials.append(mat_principled('floor', base=(0.006, 0.006, 0.008, 1), rough=0.2, spec=0.6))
-    LX = 0.0 if MB else 1.75
+    LX = 0.0 if (MB and not MBCROP) else 1.75
     body, tri = logo_mesh('forge', depth=0.32, scale=0.0016, bevel=0.014)
     for o in (body, tri):
         o.rotation_euler = (math.radians(90), 0, math.radians(-26)); o.location = (LX, 0, 1.25)
@@ -117,7 +118,7 @@ if SCENE == 'dark':
     scr_c = lscr.matrix_world.translation.copy(); scr_n = (lscr.matrix_world.to_quaternion() @ Vector((0, 0, 1))).normalized()
 
     # camera poses (loc, target, lens)
-    if MB:
+    if MB and not MBCROP:
         P0 = (Vector((0.0, -10.5, 1.9)), Vector((0.0, 0, 1.55)), 42)
         P1 = (Vector(add(G1, (1.0, -6.6, 0.6))), Vector(add(G1, (1.05, 0, 0.25))), 34)
         P2 = (Vector(add(G2, (1.75, -6.4, 0.75))), Vector(add(G2, (1.55, 0, 0.05))), 30)
@@ -125,7 +126,7 @@ if SCENE == 'dark':
         P0 = (Vector((0.2, -9.6, 1.75)), Vector((0.55, 0, 1.45)), 46)
         P1 = (Vector(add(G1, (0.0, -7.0, 0.9))), Vector(add(G1, (0.55, 0, 0.1))), 46)
         P2 = (Vector(add(G2, (0.0, -7.0, 0.9))), Vector(add(G2, (0.55, 0, 0.1))), 46)
-    P3 = (scr_c + scr_n*(1.6 if not MB else 2.2), scr_c, 46 if not MB else 40)  # screen fills the frame
+    P3 = (scr_c + scr_n*(1.6 if not (MB and not MBCROP) else 2.2), scr_c, 46 if not (MB and not MBCROP) else 40)  # screen fills the frame
     C01 = Vector((LX+3.2, -2.5, 2.4)); T01 = Vector((LX+3.5, 3.5, 1.4))
     C12 = (P1[0]+P2[0])/2 + Vector((2.5, -2.0, 0.6)); T12 = (P1[1]+P2[1])/2 + Vector((1.0, 0, 0))
     def lead(u, k): return ease(min(1.0, u*k))
@@ -141,6 +142,31 @@ if SCENE == 'dark':
             return a[0].lerp(b[0], t), a[1].lerp(b[1], t), a[2]+(b[2]-a[2])*t
         return bez(a[0], c, b[0], t), bez(ta, tc, tb, t), a[2]+(b[2]-a[2])*t
     RANGE = (0, 151); RESTS = {0: 0, 1: 71, 2: 119}
+    if MBCROP:
+        RANGE = (72, 151); RESTS = {2: 119}
+        # crop centres of the phone clip (same keys as assemble2.py), as a fraction of the desktop frame width
+        KEYS = [(0, .655), (10, .60), (14, .80), (20, .82), (26, .78), (30, .74), (40, .70), (52, .66), (71, .63), (82, .64), (92, .66),
+                (108, .64), (119, .64), (138, .58), (151, .50)]
+        def cxk(f):
+            for (a, va), (b, vb) in zip(KEYS, KEYS[1:]):
+                if a <= f <= b: return va + (vb-va)*ease((f-a)/(b-a))
+            return .5
+        # rest 2 on a phone: pull back and centre on the laptop so the whole screen and the store phone fit the portrait frame
+        bpy.context.view_layer.update()
+        lap = [o.matrix_world @ Vector(c) for nm in ('lap_base', 'lap_lid') for c in bpy.data.objects[nm].bound_box]
+        lc = sum(lap, Vector((0, 0, 0)))/len(lap)
+        R2T = lc + Vector((0.3, 0, -0.75))
+        back = (P2[0]-P2[1]).normalized()
+        R2 = (R2T + back*11.6 + Vector((0, 0, 0.6)), R2T, 32)
+        dkpose = pose
+        def wB(f):
+            if f <= 71: return 0.0
+            if f <= 119: return ease(min(1, (f-71)/40))
+            return 1 - ease(min(1, (f-119)/24))
+        def pose(f):
+            loc, tgt, lens = dkpose(f); w = wB(f)
+            return loc.lerp(R2[0], w), tgt.lerp(R2[1], w), lens + (R2[2]-lens)*w
+        def shiftx(f): return (cxk(f)-0.5)*(1280/720)*(1-wB(f))
 
 # ---------------- LAND scene: mountains with the Forge mark on the ridge ----------------
 else:
@@ -171,6 +197,7 @@ else:
         yaw = math.radians(6); d = Vector((d0.x*math.cos(yaw)-d0.y*math.sin(yaw), d0.x*math.sin(yaw)+d0.y*math.cos(yaw), 0))
         lens = P3[2]; dist = L0
         h3 = proj(P3[0], P3[1], P3[2])[2]; GOAL = (GOAL0[0], GOAL0[1], h3*(1.45 if MB else 1.6))
+        if os.environ.get('FOOTGOAL'): GOAL = tuple(float(v) for v in os.environ['FOOTGOAL'].split(','))
         for _ in range(40):
             loc = mc + d*dist + Vector((0, 0, math.tan(math.radians(4+ (6 if MB else 2)))*dist + 1.2))
             tgt = mc.copy()
@@ -197,6 +224,7 @@ else:
 cam = camera((0, -10, 2), (0, 0, 1), lens=46)
 cd = cam.data
 if MB: cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36 * 16/9 * 0.5625 * 1.0  # 36mm tall frame equivalent
+if MBCROP: cd.sensor_height = 36*9/16  # same vertical field as the desktop camera
 W, H = (540, 960) if MB else (1280, 720)
 sc.render.resolution_x, sc.render.resolution_y = W, H
 if SCENE != 'dark': P4 = solve_p4()
@@ -204,6 +232,7 @@ HERO_L = {n: bpy.data.objects[n].data.energy for n in ('rim_r', 'rim_l', 'key', 
 HK = float(os.environ.get('HEROK', '-1'))
 def set_frame(f):
     loc, tgt, lens = pose(f); cam.location = loc; point_at(cam, tgt); cd.lens = lens
+    if MBCROP: cd.shift_x = shiftx(f)
     if HERO_L:
         k = HK if HK >= 0 else 1.0
         for n, e in HERO_L.items(): bpy.data.objects[n].data.energy = e*k
@@ -220,6 +249,8 @@ elif MODE == 'frames':
         p = f'{OUTDIR}/f{f:03d}.jpg'
         if os.path.exists(p): continue
         set_frame(f); render(p, W, H, samples=8)
+elif MODE == 'foot':  # closing-section background: the mark placed by FOOTGOAL (x, y from bottom, height)
+    set_frame(239); render(f'/home/claude/forge/seq/real/foot{"-ph" if MB else ""}.png', 1080 if MB else 2560, 1920 if MB else 1440, samples=64)
 else:  # rest stills
     for k, f in RESTS.items():
         if os.path.exists(f'/home/claude/forge/seq/real/rest{k}{"-ph" if MB else ""}.png'): continue
