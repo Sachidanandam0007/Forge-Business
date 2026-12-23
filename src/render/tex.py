@@ -237,7 +237,7 @@ def ph_forge(name='ph_forge'):
     cv = Canvas(PW, PH, INK); status(cv, True)
     logo(cv, 60, 150, 0.06, WHITE, BLUE)
     cv.text(60, 300, 'Start your', 64, WHITE, 700); cv.text(60, 380, 'project', 64, LIME, 700)
-    steps = [('01', 'Free 15-min call'), ('02', 'Fixed written quote'), ('03', 'Design and build'), ('04', 'Launch and grow')]
+    steps = [('01', 'Free 15-min call'), ('02', 'Custom written quote'), ('03', 'Design and build'), ('04', 'Launch and grow')]
     for i, (n, t) in enumerate(steps):
         y = 520+i*170
         cv.box(60, y, 660, 140, 36, WHITE, 0.07)

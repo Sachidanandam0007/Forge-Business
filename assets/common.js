@@ -11,7 +11,7 @@ var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){r
 /* header: collapses to a menu square after the hero */
 var hd=$("#hd");function sc(){hd.classList.toggle("sc",scrollY>Math.min(innerHeight*.5,420))}addEventListener("scroll",sc,{passive:true});sc();
 var bg=$("#burger"),mp=$("#mpanel"),mb=$("#mback");
-function menu(o){if(!o&&mp.classList.contains("open")&&mp.contains(D.activeElement))bg.focus();mp.classList.toggle("open",o);hd.classList.toggle("mo",o);mb.classList.toggle("open",o);bg.setAttribute("aria-expanded",o);bg.setAttribute("aria-label",o?"Close menu":"Open menu");if(o)hd.classList.add("sc");else sc()}
+function menu(o){if(!o&&mp.classList.contains("open")&&mp.contains(D.activeElement))bg.focus();mp.classList.toggle("open",o);if(o)setTimeout(function(){var f=mp.querySelector("a,button");f&&f.focus({preventScroll:true})},120);hd.classList.toggle("mo",o);mb.classList.toggle("open",o);bg.setAttribute("aria-expanded",o);bg.setAttribute("aria-label",o?"Close menu":"Open menu");if(o)hd.classList.add("sc");else sc()}
 bg.onclick=function(){menu(!mp.classList.contains("open"))};mb.onclick=function(){menu(false)};
 $$("a,button",mp).forEach(function(a){a.addEventListener("click",function(){menu(false)})});
 
@@ -49,18 +49,18 @@ $("#leadX").onclick=closeLead;dlg.addEventListener("click",function(e){if(e.targ
 /* ---------- Forge AI chat bot (answers + captures email to inbox) ---------- */
 var ch=$("#chat"),log=$("#log"),aiB=$("#aiBtn"),greeted=false,hist=[],wantEmail=false;
 var KB=[
- [/price|cost|how much|budget|rate|charge|₹|rupee|fee|\$|quote/i,'Every Forge project is <b>priced custom</b>: after a free 15-minute call you get a <b>custom written quote</b> before any work begins. Domain and hosting are paid by you, so you own them. Want a custom quote? Type your email and I\'ll pass it to Sachin.',true],
- [/market|ads?\b|instagram|social|reels?|leads?|grow|meta|facebook|google ads|campaign/i,'Digital marketing at Forge = Meta &amp; Google ads + Instagram Reels + social media + email/WhatsApp follow-ups + landing pages, reported monthly on leads and cost per lead. Type your email for a free growth plan.',true],
- [/\bai\b|agent|bot|automat|assistant|whatsapp/i,'AI agents reply to every website or WhatsApp enquiry in seconds, 24/7, capture the lead and book it into your calendar. Pricing is a custom quote based on your workflow. Want a demo? Type your email.',true],
- [/\bapps?\b|android|ios|iphone|mobile app/i,'Forge builds web, Android and iOS apps, from MVPs to full products with payments and dashboards. Each app gets a custom written quote. Type your email and Sachin will reply.',true],
- [/seo|google search|rank|search/i,'Every Forge website is built fast, mobile-first and search-ready, with structured data so Google and AI assistants understand your business. Want a review of your current site? Type your email.',true],
- [/portfolio|resume|cv|student|linkedin|personal/i,'Custom portfolio websites with projects, case studies and resume, priced with a custom quote after a free call. <a href="#work">See our work</a>.',false],
- [/website|site|shop|store|clinic|business|landing|shopify|e-?commerce/i,'Business and e-commerce websites, priced custom with a written quote: custom design, Shopify or web store, booking and enquiry flows. <a href="#work">See projects</a>.',false],
+ [/\b(price|prices|pricing|cost|costs|how much|budget|rates?|charges?|fees?|quote)\b|₹|rupee|\$/i,'Every Forge project is <b>priced custom</b>: after a free 15-minute call you get a <b>custom written quote</b> before any work begins. Domain and hosting are paid by you, so you own them. Want a custom quote? Type your email and I\'ll pass it to Sachin.',true],
+ [/\bai\b|agent|bot|automat|assistant|whatsapp/i,'AI agents &amp; automation: a website and WhatsApp assistant that replies 24/7, captures the lead, books it and alerts you. Custom quote. Type your email for a demo.',true],
+ [/market|ads?\b|instagram|social|reels?|grow|meta|facebook|google ads|campaign/i,'Digital marketing &amp; ads: Meta and Google ads, Instagram Reels, SEO and landing pages, reported monthly on leads and cost per lead. Custom quote. Type your email.',true],
+ [/\bapps?\b|android|ios|iphone|mobile app/i,'Web &amp; mobile apps: web, Android and iOS, MVP to full product, with payments and dashboards. Custom written quote. Type your email.',true],
+ [/seo|google search|rank|search/i,'SEO sits under Digital marketing &amp; ads, with ads and Reels. Every Forge site is also built search-ready. Type your email for a site review.',true],
+ [/portfolio|resume|cv|student|linkedin|personal/i,'Custom portfolio websites with projects, case studies and resume, priced with a custom quote after a free call. <a href="'+ROOT+'#work">See our work</a>.',false],
+ [/website|site|shop|store|clinic|business|landing|shopify|e-?commerce/i,'Websites &amp; online stores: custom sites, Shopify or web stores, booking and enquiry flows. Custom written quote. <a href="'+ROOT+'#work">See the work</a>.',false],
  [/own|domain|hosting|source code/i,'You own everything: domain and hosting are in your name, and you get the full source code and logins after final payment.',false],
  [/how long|time|days|weeks|deliver|deadline|launch/i,'Portfolio sites usually launch in 1–2 weeks, business sites in 2–4 weeks, stores and AI agents in 3–4 weeks. Your quote confirms the exact date.',false],
  [/where|location|country|based|abroad|international|remote/i,'Forge works fully online with clients anywhere in the world, with quotes in INR or USD and calls at a time that suits you.',false],
  [/book|call|consult|meet|talk|contact|human|sachin/i,'Happy to set up a free 15-minute call. Type your email (and phone if you like) and Sachin will reply with a time.',true],
- [/^(hi|hello|hey|vanakkam|namaste|yo)\b/i,'Hi! I\'m Forge AI. Are you looking for a website, an app, an AI agent or digital marketing?',false],
+ [/^(hi|hello|hey|vanakkam|namaste|yo)\b/i,'Hi! I\'m Forge AI. Looking for a website or online store, an app, an AI agent or digital marketing?',false],
  [/thank|great|cool|ok|nice/i,'Happy to help! Anything else? You can also <button class="inl" type="button" data-lead="Free consultation">book a free call</button>',false]
 ];
 function add(c,h){var d=D.createElement("div");d.className="msg "+c;d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
@@ -80,7 +80,7 @@ function reply(t){
 function send(t){t=(t||"").trim();if(!t)return;add("u",esc(t));hist.push({r:"Visitor",t:t});$("#ci").value="";var ty=add("b",'<span class="typing"><i></i><i></i><i></i></span>');
   setTimeout(function(){reply(t).then(function(a){ty.remove();add("b",a);hist.push({r:"Forge AI",t:a.replace(/<[^>]+>/g,"")})})},420)}
 $("#cf").addEventListener("submit",function(e){e.preventDefault();send($("#ci").value)});
-["Prices","Websites","Apps","AI agents","Digital marketing","Book a call"].forEach(function(q){var b=D.createElement("button");b.type="button";b.textContent=q;b.onclick=function(){send(q)};$("#qq").appendChild(b)});
+["Prices","Websites","Apps","AI agents","Marketing & Reels","Book a call"].forEach(function(q){var b=D.createElement("button");b.type="button";b.textContent=q;b.onclick=function(){send(q)};$("#qq").appendChild(b)});
 
 /* global clicks: lead buttons + chat buttons */
 D.addEventListener("click",function(ev){var b=ev.target.closest("[data-lead]");if(b){ev.preventDefault();openLead(b.getAttribute("data-lead"));return}var c=ev.target.closest("[data-chat]");if(c){ev.preventDefault();chat(true)}});

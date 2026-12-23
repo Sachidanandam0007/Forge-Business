@@ -3,10 +3,12 @@
   "private": true,
   "description": "forgeyourimpression.com — static site. Only the 3D story is built; everything else is plain HTML.",
   "scripts": {
-    "build": "esbuild src/story/story.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=assets/story.js"
+    "build": "esbuild src/story/story.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=assets/story.js",
+    "build:fg": "esbuild src/fg/motion.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=assets/fg-motion.js"
   },
   "devDependencies": {
     "esbuild": "0.24.0",
+    "lenis": "^1.3.32",
     "three": "0.171.0"
   }
 }

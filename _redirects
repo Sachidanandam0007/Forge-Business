@@ -1,0 +1,5 @@
+# build sources and tooling are not part of the public site
+/src/* / 301
+/tools/* / 301
+/package.json / 301
+/package-lock.json / 301

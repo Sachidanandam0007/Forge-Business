@@ -38,10 +38,10 @@ Every Forge project follows four steps. You share your goal on a free consultati
 Forge works fully online with startups, founders, creators and growing businesses anywhere in the world. Projects run over video calls, email and WhatsApp, with custom quotes in INR or USD, so time zones never slow a launch. You talk directly to the person who designs and builds your project, from first call to handover.
 
 ## Services and pricing (custom quotes)
-- Websites & Online Stores: custom quote. Custom-coded portfolio, business and e-commerce websites, Shopify storefronts and booking systems built to convert.
-- Web & Mobile Apps: custom quote, fixed quote per project. Web, Android and iOS apps from lean MVPs to full products with payments, bookings and dashboards.
-- AI Agents & Automation: custom quote per workflow. 24/7 lead capture, automated booking, and email and notification workflows that work while you sleep.
-- Digital Marketing & Ads: custom quote, monthly growth retainer. Meta and Google ads, Instagram Reels, content and landing pages run as one growth system and reported on leads.
+- Websites & online stores: custom quote. Custom-coded portfolio, business and e-commerce websites, Shopify storefronts and booking systems built to convert.
+- Web & mobile apps: custom quote per project, agreed in writing before work begins. Web, Android and iOS apps from lean MVPs to full products with payments, bookings and dashboards.
+- AI agents & automation: custom quote per workflow. 24/7 lead capture, automated booking, and email and notification workflows that work while you sleep.
+- Digital marketing & ads: custom quote, monthly growth retainer. Meta and Google ads, Instagram Reels, content and landing pages run as one growth system and reported on leads.
 
 ## Case studies
 - Digital marketing case study: 30-day Reels & social launch: https://forgeyourimpression.com/work/digital-marketing

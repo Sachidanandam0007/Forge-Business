@@ -1,6 +1,6 @@
 """Assemble the new Forge index.html from the saved head, the body template, and the live CMS blocks."""
 import re, json, html, sys
-V = sys.argv[1] if len(sys.argv) > 1 else '20261222a'
+V = sys.argv[1] if len(sys.argv) > 1 else '20261223m'
 REPO = '/home/claude/forge-business'
 src = open(f'{REPO}/index.html', encoding='utf8').read()
 head = open('/home/claude/forge/head_part.html', encoding='utf8').read()
@@ -16,10 +16,10 @@ faq_html = ''.join(
 
 # head edits
 head = head.replace('<link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>\n', '')
-head = re.sub(r'"dateModified":"[0-9-]+"', '"dateModified":"2026-12-22"', head)
+head = re.sub(r'"dateModified":"[0-9-]+"', '"dateModified":"2026-12-23"', head)
 head = head.replace('<meta name="theme-color" content="#1238ff">', '<meta name="theme-color" content="#0b0c0f">')
-extra = (f'<link rel="preload" as="image" href="assets/img/fg/hero-1600.webp" imagesrcset="assets/img/fg/hero-1600.webp 1600w, assets/img/fg/hero.webp 2560w" imagesizes="100vw" media="(min-aspect-ratio: 4/5)">\n'
-         f'<link rel="preload" as="image" href="assets/img/fg/hero-ph-720.webp" imagesrcset="assets/img/fg/hero-ph-720.webp 720w, assets/img/fg/hero-ph.webp 1080w" imagesizes="100vw" media="(max-aspect-ratio: 4/5)">\n'
+extra = (f'<link rel="preload" as="image" href="assets/img/fg/hero-env-1600.webp?v={V}" imagesrcset="assets/img/fg/hero-env-1600.webp?v={V} 1600w, assets/img/fg/hero-env.webp?v={V} 2560w" imagesizes="100vw" media="(min-width: 768px), (min-aspect-ratio: 801/1000)">\n'
+         f'<link rel="preload" as="image" href="assets/img/fg/hero-env-ph.webp?v={V}" media="(max-width: 767px) and (max-aspect-ratio: 4/5)">\n'
          f'<link rel="stylesheet" href="assets/fg.css?v={V}">\n'
          f'<script src="assets/fg-boot.js?v={V}"></script>\n'
          f'<script src="assets/clarity.js" async></script>\n'
