@@ -19,6 +19,7 @@ Forge builds custom-coded websites and online stores, web and mobile apps, AI ag
 - [Full text for AI](https://forgeyourimpression.com/llms-full.txt): every answer and price on one page
 
 ## Insights (answers for buyers)
+- [What should a service business put on its homepage?](https://forgeyourimpression.com/insights/service-business-homepage): What to put on a service business homepage: the sections that matter, what goes above the fold, a headline formula, real proof, pricing guidance and what to leave out.
 - [How long does SEO take for a small business?](https://forgeyourimpression.com/insights/how-long-seo-takes): A realistic SEO timeline for small businesses: what happens month by month, what speeds it up, which results come first and how to tell it is working.
 - [How should a small business use Instagram Reels to get customers?](https://forgeyourimpression.com/insights/instagram-reels-for-small-business): A simple Instagram Reels plan for small businesses: what to post, how long and how often, hooks that keep people watching, and how to turn views into enquiries.
 - [What should a landing page for ads include? A checklist for small businesses](https://forgeyourimpression.com/insights/landing-page-checklist-for-ads): A practical landing page checklist for Google and Meta ads: message match, headline, proof, short forms, speed, tracking and follow-up, with a section-by-section layout.
