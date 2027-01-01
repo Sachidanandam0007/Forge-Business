@@ -16,7 +16,7 @@ def exists(path):
     return p == "" or any(map(os.path.isfile, (p, p + ".html", os.path.join(p, "index.html"))))
 def canon(s): return re.findall(r'<link[^>]*rel="canonical"[^>]*href="([^"]*)"', s)
 
-pages = ["index.html"] + sorted(glob.glob("work/*.html") + glob.glob("insights/*.html"))
+pages = ["index.html"] + sorted(glob.glob("work/*.html") + glob.glob("insights/*.html") + glob.glob("results/*.html"))
 urls = [n.firstChild.data.strip() for n in minidom.parse("sitemap.xml").getElementsByTagName("loc")]
 titles = {}
 for f in pages + ["404.html"]:
